@@ -23,6 +23,18 @@ export default function Navbar() {
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const scrolled = useScrolled();
 
+  // header heart gives a small bump when a "liked" heart lands on it (see flyHeart)
+  const heartRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const bump = () =>
+      heartRef.current?.animate(
+        [{ transform: "scale(1)" }, { transform: "scale(0.8)", offset: 0.1 }, { transform: "scale(1)" }],
+        { duration: 220, easing: "ease-out" },
+      );
+    window.addEventListener("wishlist-bump", bump);
+    return () => window.removeEventListener("wishlist-bump", bump);
+  }, []);
+
   // compact = scrolled OR not on the home hero
   const compact = scrolled || !isHome;
 
@@ -60,7 +72,9 @@ export default function Navbar() {
               <HistoryIcon />
             </button>
             <button aria-label="Wishlist" className="relative">
-              <HeartIcon />
+              <span ref={heartRef} data-wishlist-target className="block">
+                <HeartIcon />
+              </span>
               <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-accent" />
             </button>
             <Link href="/cart" aria-label="Cart">

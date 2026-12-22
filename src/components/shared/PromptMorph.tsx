@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { LOOKS, useLookStore } from "@/lib/lookStore";
+import { flyHeart } from "@/lib/flyHeart";
 import { cn } from "@/lib/utils";
 
 /**
@@ -37,7 +38,7 @@ export default function PromptMorph({ children }: { children: ReactNode }) {
       {/* frosted glass — grows from the bar up into the card */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 border border-[#dfdbd826] bg-black/35 backdrop-blur-[32px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 border border-[#dfdbd826]! bg-black/35 backdrop-blur-[32px]"
         style={{
           height: open ? CARD_H : barH,
           borderRadius: open ? 24 : barH / 2,
@@ -130,10 +131,13 @@ function LookCard({ open }: { open: boolean }) {
 
         <button
           type="button"
-          onClick={() => setSaved((s) => ({ ...s, [look.id]: !s[look.id] }))}
+          onClick={(e) => {
+            if (!isSaved) flyHeart(e.currentTarget);
+            setSaved((s) => ({ ...s, [look.id]: !s[look.id] }));
+          }}
           aria-pressed={isSaved}
           aria-label={isSaved ? "Remove look from wishlist" : "Save look to wishlist"}
-          className="group/heart relative grid h-[76px] w-[58px] flex-none place-items-center overflow-hidden rounded-lg border border-white/20 sm:w-[60px]"
+          className="group/heart relative grid h-[76px] w-[58px] flex-none place-items-center overflow-hidden rounded-lg border border-white/20! sm:w-[60px]"
         >
           <span aria-hidden className="absolute inset-0 bg-white/20 opacity-0 transition-opacity duration-300 group-hover/heart:opacity-100" />
           <HeartIcon filled={isSaved} />
