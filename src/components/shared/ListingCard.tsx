@@ -1,0 +1,77 @@
+import Link from "next/link";
+import type { Product } from "@/lib/products";
+import { formatPrice } from "@/lib/utils";
+
+/**
+ * Product-listing tile, laid out like the reference boutique's ready-to-wear
+ * grid: a tall (~5:6.4) image with a frosted wishlist heart top-right, then a
+ * name row with a "+" quick-add, the price, and an optional "N colours" line.
+ * Colour swatches stand in for photography until real imagery is added.
+ */
+export default function ListingCard({ product }: { product: Product }) {
+  return (
+    <div className="group">
+      <Link
+        href={`/products/${product.slug}`}
+        aria-label={product.name}
+        className="relative block aspect-[11/14] overflow-hidden bg-[#efedea]"
+      >
+        {/* product image (swatch fills the frame while it loads / as fallback) */}
+        <div
+          className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          style={{ backgroundColor: product.color }}
+        >
+          {product.image && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={product.image}
+              alt=""
+              className={`h-full w-full object-cover ${product.imagePos ?? "object-center"}`}
+              draggable={false}
+            />
+          )}
+        </div>
+        {/* wishlist heart, top-right */}
+        <span
+          aria-hidden
+          className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/80 text-foreground/80 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+        </span>
+        {/* thin colour indicator bar, bottom-left */}
+        <span aria-hidden className="absolute bottom-3 left-3 h-[2px] w-9 bg-foreground/70" />
+      </Link>
+
+      {/* name + quick-add */}
+      <div className="mt-3 flex items-start justify-between gap-3">
+        <h3 className="text-[16px] font-light leading-snug text-foreground">
+          {product.name}
+        </h3>
+        <button
+          type="button"
+          aria-label={`Add ${product.name}`}
+          className="mt-0.5 shrink-0 text-foreground/60 transition-colors hover:text-foreground"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </button>
+      </div>
+
+      {/* price */}
+      <p className="mt-1 text-[14px] font-light text-foreground">
+        {formatPrice(product.price)}
+      </p>
+
+      {/* colourways */}
+      {product.colours && product.colours > 1 && (
+        <p className="mt-1 text-[11px] uppercase tracking-[0.08em] text-muted">
+          {product.colours} colours
+        </p>
+      )}
+    </div>
+  );
+}

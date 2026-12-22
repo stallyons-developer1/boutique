@@ -7,6 +7,12 @@ export type Product = {
   /** placeholder swatch colour until real images are added */
   color: string;
   tag?: "New" | "Sale";
+  /** how many colourways this style comes in (shown as "N colours") */
+  colours?: number;
+  /** product image (falls back to the colour swatch when absent) */
+  image?: string;
+  /** object-position for the image crop */
+  imagePos?: string;
 };
 
 /* Dummy data for now — Phase 5 me ye MongoDB se aayega. */

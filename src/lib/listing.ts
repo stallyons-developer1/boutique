@@ -36,13 +36,32 @@ const rows: [string, string, number, string, ("New" | "Sale")?][] = [
   ["Georgette Blouse", "Tops", 620, "#d9cdbb", "Sale"],
 ];
 
-export const listing: Product[] = rows.map(([name, category, price, color, tag]) => ({
+// cycle the project's own imagery across the cards (swap for real product
+// photography later — one image per product)
+const IMAGES = [
+  "/editorial/1.webp",
+  "/hero/02.jpeg",
+  "/editorial/3.webp",
+  "/hero/04.jpeg",
+  "/editorial/4.webp",
+  "/hero/01.jpeg",
+  "/editorial/2.webp",
+  "/hero/03.jpeg",
+  "/editorial/5.webp",
+  "/hero/05.jpeg",
+];
+
+export const listing: Product[] = rows.map(([name, category, price, color, tag], i) => ({
   slug: slugify(name),
   name,
   category,
   price,
   color,
   tag,
+  // a mix: some styles come in several colourways, some in one
+  colours: i % 3 === 0 ? undefined : 2 + (i % 2),
+  image: IMAGES[i % IMAGES.length],
+  imagePos: "object-top",
   description: `${name} — cut in considered fabrics for an easy, lasting elegance.`,
 }));
 
