@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import AiPrompt from "@/components/shared/AiPrompt";
+import PromptMorph from "@/components/shared/PromptMorph";
 import { useScrolled } from "@/lib/useScrolled";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +63,9 @@ export default function BottomPrompt() {
 
       {/* persistent prompt bar */}
       <div className="pointer-events-auto w-full max-w-[420px] mb-2">
-        <AiPrompt />
+        <PromptMorph>
+          <AiPrompt />
+        </PromptMorph>
       </div>
 
       {/* corner footer — collapses (height) + fades, letting the bar slide down */}

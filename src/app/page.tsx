@@ -4,6 +4,7 @@ import EditorialGrid from "@/components/shared/EditorialGrid";
 import NewArrivals from "@/components/shared/NewArrivals";
 import CreationsGrid from "@/components/shared/CreationsGrid";
 import ImmersiveQuote from "@/components/shared/ImmersiveQuote";
+import LookSection from "@/components/shared/LookSection";
 
 export default function Home() {
   return (
@@ -21,6 +22,9 @@ export default function Home() {
 
       {/* new arrivals — centered 3-up product grid (snap panel) */}
       <NewArrivals />
+
+      {/* the look — full-bleed photo; the bottom prompt bar morphs into the look card */}
+      <LookSection />
 
       {/* selected creations — scrolling flex grid with hover zoom + reveal */}
       <CreationsGrid />
