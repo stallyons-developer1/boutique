@@ -39,6 +39,7 @@ export default function BottomPrompt() {
             new CustomEvent("ai-fill", { detail: "Help me find the ideal gift" }),
           )
         }
+        data-hidden={!chipVisible}
         className={cn(
           "gift-btn relative overflow-hidden rounded-full px-4 py-3.5 text-[15px] text-[#f3efe9] transition-[transform,opacity,scale] duration-500 ease-out",
           chipVisible

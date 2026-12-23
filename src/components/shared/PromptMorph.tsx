@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { LOOKS, useLookStore, zoneOf } from "@/lib/lookStore";
 import { getLookProduct, type LookProduct } from "@/lib/lookProducts";
@@ -125,13 +126,14 @@ function LookCard({ open }: { open: boolean }) {
                 title={it.name}
                 className="group/thumb relative h-[76px] w-[58px] flex-none overflow-hidden rounded-lg bg-[#efece8] sm:w-[60px]"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={it.src}
                   alt=""
                   draggable={false}
+                  fill
+                  sizes="60px"
                   className={cn(
-                    "h-full w-full object-cover transition-transform duration-500 ease-out group-hover/thumb:scale-105",
+                    "object-cover transition-transform duration-500 ease-out group-hover/thumb:scale-105",
                     it.pos,
                   )}
                 />
@@ -309,12 +311,13 @@ function ProductCard({ product, height, compact }: { product: LookProduct; heigh
         >
           <div className="flex items-start gap-4 px-4 pt-4">
             <div className="relative h-[76px] w-[60px] flex-none overflow-hidden rounded-lg bg-[#efece8]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={product.gallery[0].src}
                 alt=""
                 draggable={false}
-                className="h-full w-full object-cover"
+                fill
+                sizes="60px"
+                className="object-cover"
                 style={{ objectPosition: product.gallery[0].pos }}
               />
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -56,14 +57,18 @@ export default function HeroCarousel() {
   }
 
   return (
-    <section
-      className="relative flex h-full text-center flex-col min-h-screen w-full items-center justify-center overflow-hidden bg-[#0a0e1a]"
-      style={{
-        backgroundImage: "url(/hero-bg.png)",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
-    >
+    <section className="relative isolate flex h-full text-center flex-col min-h-screen w-full items-center justify-center overflow-hidden bg-[#0a0e1a]">
+      {/* night-sky backdrop — first thing on screen, so fetched eagerly at
+          high priority, resized for the device (the source PNG is 4 MB) */}
+      <Image
+        src="/hero-bg.png"
+        alt=""
+        fill
+        sizes="100vw"
+        loading="eager"
+        fetchPriority="high"
+        className="-z-10 object-cover"
+      />
       {/* slides track — faded on both sides */}
       <div className=" w-dvw relative h-[70dvh] 2xl:w-[60dvw] max-h-[35dvh] md:max-h-[40dvh] 2xl:max-w-1100 max-w-[900px]">
 

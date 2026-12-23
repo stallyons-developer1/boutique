@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -21,12 +22,13 @@ export default function EditorialSection() {
       {/* full-bleed background, cross-fading between the selected looks */}
       <div className="absolute inset-0">
         {looks.map((l, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             key={i}
             src={l.img}
             alt=""
-            className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-[800ms] ease-out ${
+            fill
+            sizes="100vw"
+            className={`object-cover object-top transition-opacity duration-[800ms] ease-out ${
               i === active ? "opacity-100" : "opacity-0"
             }`}
             draggable={false}
@@ -74,11 +76,12 @@ export default function EditorialSection() {
                 }`}
               />
               <div className="relative h-24 w-16 overflow-hidden sm:h-42 sm:w-30">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={l.img}
                   alt=""
-                  className="absolute inset-0 h-full w-full object-cover"
+                  fill
+                  sizes="120px"
+                  className="object-cover"
                   draggable={false}
                 />
               </div>

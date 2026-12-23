@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/shared/Reveal";
 
@@ -61,11 +62,12 @@ export default function CreationsGrid() {
                     className="absolute inset-0 transition-transform duration-500 ease-[var(--ease)] group-hover/cta:scale-105"
                     style={{ ["--ease" as string]: EASE }}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <Image
                       src={c.src}
                       alt=""
-                      className={`absolute inset-0 h-full w-full object-cover ${c.pos}`}
+                      fill
+                      sizes="(min-width: 1024px) 33vw, 50vw"
+                      className={`object-cover ${c.pos}`}
                       draggable={false}
                     />
                   </div>

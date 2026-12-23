@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -111,12 +112,14 @@ export default function ImmersiveQuote() {
       className="snap-start relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-neutral-950"
     >
       {/* parallax background image (heavily veiled) */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         ref={bgRef}
         src="/editorial/2.webp"
         alt=""
-        className="absolute inset-0 h-full w-full object-cover will-change-transform"
+        fill
+        sizes="100vw"
+        quality={50}
+        className="object-cover will-change-transform"
         style={{ transform: "scale(1.12)" }}
         draggable={false}
       />

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { LOOKS, useLookStore } from "@/lib/lookStore";
 import { cn } from "@/lib/utils";
@@ -38,15 +39,16 @@ export default function LookSection() {
       className="snap-start relative h-svh min-h-[560px] w-full overflow-hidden bg-[#1a1714]"
     >
       {LOOKS.map((look, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           key={look.id}
           src={look.image}
           alt={i === index ? look.alt : ""}
           aria-hidden={i !== index}
           draggable={false}
+          fill
+          sizes="100vw"
           className={cn(
-            "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out",
+            "object-cover transition-opacity duration-700 ease-out",
             i === index ? "opacity-100" : "opacity-0",
           )}
           style={{ objectPosition: look.imagePos }}

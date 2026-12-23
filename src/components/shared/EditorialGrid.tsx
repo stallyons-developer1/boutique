@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 /**
@@ -50,13 +51,16 @@ function Heart() {
   );
 }
 
-function CardImg({ src, pos }: { src: string; pos?: string }) {
+/** `sizes` = how wide the card shows: the big sticky image is half the screen
+    on desktop, the masonry cards a quarter (half of the right half). */
+function CardImg({ src, pos, sizes }: { src: string; pos?: string; sizes: string }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Image
       src={src}
       alt=""
-      className={`absolute inset-0 h-full w-full object-cover ${pos ?? "object-center"} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
+      fill
+      sizes={sizes}
+      className={`object-cover ${pos ?? "object-center"} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
       draggable={false}
     />
   );
@@ -76,7 +80,7 @@ export default function EditorialGrid() {
             aria-label={feature.alt}
             className="group relative block aspect-[4/5] overflow-hidden rounded-[2px] bg-foreground/5 lg:aspect-auto lg:h-full"
           >
-            <CardImg src={feature.src} pos={feature.pos} />
+            <CardImg src={feature.src} pos={feature.pos} sizes="(min-width: 1024px) 50vw, 100vw" />
             <Heart />
           </Link>
         </div>
@@ -98,7 +102,7 @@ export default function EditorialGrid() {
                   : "aspect-[4/5]"
               }`}
             >
-              <CardImg src={c.src} />
+              <CardImg src={c.src} sizes="(min-width: 1024px) 25vw, 50vw" />
               <Heart />
             </Link>
           ))}

@@ -144,6 +144,11 @@ html[data-snap="on"] {
     gold-fade 3.2s ease-in-out infinite;
   pointer-events: none;
 }
+/* the shine repaints every frame — stop it while the chip is faded out */
+.gift-btn[data-hidden="true"] .gift-btn__bg::before,
+.gift-btn[data-hidden="true"] .gift-btn__warm {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
   .gift-btn__bg::before,
   .gift-btn__warm {

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/products";
 import { formatPrice } from "@/lib/utils";
@@ -22,11 +23,12 @@ export default function ListingCard({ product }: { product: Product }) {
           style={{ backgroundColor: product.color }}
         >
           {product.image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Image
               src={product.image}
               alt=""
-              className={`h-full w-full object-cover ${product.imagePos ?? "object-center"}`}
+              fill
+              sizes="(min-width: 768px) min(33vw, 420px), 50vw"
+              className={`object-cover ${product.imagePos ?? "object-center"}`}
               draggable={false}
             />
           )}

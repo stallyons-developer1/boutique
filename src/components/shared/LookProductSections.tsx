@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getLookProduct, LOOK_PRODUCTS, type LookProduct, type Shot } from "@/lib/lookProducts";
 import { useLookStore } from "@/lib/lookStore";
@@ -255,7 +256,12 @@ function Gallery({ product, sectionRef }: { product: LookProduct; sectionRef: Re
                 horizontal ? "aspect-[4/5] h-full" : "aspect-[4/5] w-full",
               )}
             >
-              <ShotImg shot={shot} alt={i === 0 ? product.name : ""} eager={i < 2} />
+              <ShotImg
+                shot={shot}
+                alt={i === 0 ? product.name : ""}
+                eager={i < 2}
+                sizes={zoomSizes(shot.zoom ?? 1, horizontal)}
+              />
             </figure>
           ))}
         </div>
@@ -264,15 +270,32 @@ function Gallery({ product, sectionRef }: { product: LookProduct; sectionRef: Re
   );
 }
 
-function ShotImg({ shot, alt, eager, className }: { shot: Shot; alt: string; eager?: boolean; className?: string }) {
+/** `vw`/`vh` = the box's displayed width; a zoomed crop needs `zoom`× the pixels. */
+function ShotImg({
+  shot,
+  alt,
+  eager,
+  className,
+  sizes,
+  quality,
+}: {
+  shot: Shot;
+  alt: string;
+  eager?: boolean;
+  className?: string;
+  sizes: string;
+  quality?: number;
+}) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Image
       src={shot.src}
       alt={alt}
       draggable={false}
+      fill
+      sizes={sizes}
+      quality={quality}
       loading={eager ? "eager" : "lazy"}
-      className={cn("absolute inset-0 h-full w-full object-cover", className)}
+      className={cn("object-cover", className)}
       style={{
         objectPosition: shot.pos,
         transform: shot.zoom ? `scale(${shot.zoom})` : undefined,
@@ -280,6 +303,15 @@ function ShotImg({ shot, alt, eager, className }: { shot: Shot; alt: string; eag
       }}
     />
   );
+}
+
+/** Displayed width of a gallery photo × its zoom (a 1.9× crop needs 1.9× the pixels). */
+function zoomSizes(zoom: number, horizontal: boolean) {
+  const z = Math.round(zoom * 100) / 100;
+  // horizontal: full-height 4:5 → 80vh wide; stacked: full width (half in landscape)
+  return horizontal
+    ? `${Math.round(80 * z)}vh`
+    : `(orientation: landscape) ${Math.round(50 * z)}vw, ${Math.round(100 * z)}vw`;
 }
 
 /* ---------- 2. description ---------- */
@@ -365,7 +397,8 @@ function Suggestions({ currentId }: { currentId: string }) {
       {/* soft full-bleed backdrop from the current product */}
       {current && (
         <div aria-hidden className="absolute inset-0">
-          <ShotImg shot={current.gallery[0]} alt="" className="scale-125 blur-3xl" />
+          {/* blurred to mush anyway — a tiny file is enough */}
+          <ShotImg shot={current.gallery[0]} alt="" sizes="96px" quality={50} className="scale-125 blur-3xl" />
           <div className="absolute inset-0 bg-black/30" />
         </div>
       )}
@@ -389,7 +422,12 @@ function Suggestions({ currentId }: { currentId: string }) {
                     aria-label={`View ${p.name}`}
                     className="absolute inset-0 block overflow-hidden bg-[#e9e4dc]"
                   >
-                    <ShotImg shot={p.gallery[0]} alt="" className="transition-transform duration-700 ease-out group-hover/card:scale-[1.03]" />
+                    <ShotImg
+                      shot={p.gallery[0]}
+                      alt=""
+                      sizes="(min-width: 1024px) min(500px, 64vh), min(340px, 52vh)"
+                      className="transition-transform duration-700 ease-out group-hover/card:scale-[1.03]"
+                    />
                   </button>
                   <button
                     type="button"
