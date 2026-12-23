@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function ProductsPage() {
   return (
-    <main className="min-h-screen bg-background pb-24 pt-32 sm:pt-40">
+    <main className="min-h-screen bg-background pb-24 pt-6 sm:pt-14">
       <Container>
         {/* breadcrumb */}
         <nav aria-label="Breadcrumb" className="text-xs tracking-wide text-muted">

@@ -41,12 +41,12 @@ export default function Navbar() {
   return (
     <>
       <header className="fixed bg-transparent text-white inset-x-0 top-0 z-50 transition-all duration-300">
-        <div className="bg-[linear-gradient(#00000099,_#ffffff00)] items-start relative mx-auto flex max-w-[1600px] items-center justify-between p-6 transition-all duration-300 sm:p-12">
+        <div className="bg-[linear-gradient(#00000099,_#ffffff00)] items-start relative mx-auto flex max-w-[1600px] items-center justify-center p-6 transition-all duration-300 sm:p-12">
           {/* left — menu */}
           <button
             onClick={() => setMenuOpen(true)}
             className={cn(
-              "flex gap-2.5 text-sm transition-opacity duration-300",
+              "absolute left-6 top-6 z-10 flex gap-2.5 text-sm transition-opacity duration-300 sm:left-12 sm:top-12",
               menuOpen && "opacity-0",
             )}
             aria-label="Open menu"
@@ -56,7 +56,9 @@ export default function Navbar() {
             <span className="hidden sm:inline">Menu</span>
           </button>
 
-          {/* center — logo (scales a little on scroll) */}
+          {/* center — logo (scales a little on scroll). It is the only item in
+              the flow, so justify-center puts it at the true centre; Menu and
+              the icons are pinned to the edges instead. */}
           <Link href="/" className="flex flex-col ">
             <Logo
               className={cn(
@@ -67,7 +69,7 @@ export default function Navbar() {
           </Link>
 
           {/* right — icons */}
-          <div className="flex items-start gap-4 sm:gap-5">
+          <div className="absolute right-6 top-6 z-10 flex items-start gap-4 sm:right-12 sm:top-12 sm:gap-5">
             <button aria-label="Recently viewed" className="hidden sm:block">
               <HistoryIcon />
             </button>
