@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Footer from "@/components/shared/Footer";
 
@@ -47,9 +47,43 @@ export default function SnapScroll({ children }: { children: React.ReactNode }) 
   return (
     <>
       <main className={isHome ? "" : "pt-16"}>{children}</main>
-      <div className="snap-end">
+      {isHome ? (
+        <FooterReveal />
+      ) : (
+        <div className="snap-end">
+          <Footer />
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Home only: the footer stays fixed at the bottom of the screen *behind* the
+ * page, and the last section scrolls up off it — as if the section was lying
+ * on top of a static footer.
+ *
+ * The wrapper keeps the footer's height in the flow (so the page can scroll
+ * that far) and clips its fixed child to that box, so the footer only ever
+ * shows in the space the last section has uncovered.
+ */
+function FooterReveal() {
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
+
+  useLayoutEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div className="snap-end relative" style={{ height, clipPath: "inset(0)" }}>
+      <div ref={innerRef} className="fixed inset-x-0 bottom-0">
         <Footer />
       </div>
-    </>
+    </div>
   );
 }
