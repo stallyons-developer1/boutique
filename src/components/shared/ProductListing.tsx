@@ -64,7 +64,8 @@ export default function ProductListing({ items }: { items: Product[] }) {
       >
         <div className="min-h-0">
           <div className="flex flex-col gap-5 border-b border-border py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-2">
+            {/* phones: one swipeable row of categories; wraps from sm up */}
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
               {listingCategories.map((c) => {
                 const active = c === cat;
                 return (
@@ -75,7 +76,7 @@ export default function ProductListing({ items }: { items: Product[] }) {
                       setCat(c);
                       setShown(STEP);
                     }}
-                    className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
+                    className={`shrink-0 rounded-full px-4 py-1.5 text-sm transition-colors ${
                       active
                         ? "bg-foreground text-background"
                         : "text-foreground/70 hover:bg-foreground/5 hover:text-foreground"
@@ -108,7 +109,8 @@ export default function ProductListing({ items }: { items: Product[] }) {
       </div>
 
       {/* ── PRODUCT GRID (3 columns) ─────────────────────────────────── */}
-      <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3">
+      {/* phones: near edge-to-edge 2-up (2px outer, 4px between), 28px rows */}
+      <div className="-mx-3.5 mt-6 grid grid-cols-2 gap-x-1 gap-y-7 sm:mx-0 sm:mt-8 sm:gap-x-4 sm:gap-y-10 md:grid-cols-3">
         {visible.map((p) => (
           <ListingCard key={p.slug} product={p} />
         ))}

@@ -36,9 +36,9 @@ export default function ListingCard({ product }: { product: Product }) {
         {/* wishlist heart, top-right */}
         <span
           aria-hidden
-          className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/80 text-foreground/80 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100"
+          className="absolute right-2 top-2 z-10 grid size-7 place-items-center sm:right-3 sm:top-3 sm:size-9 rounded-full bg-white/80 text-foreground/80 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="size-3.5 sm:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
           </svg>
         </span>
@@ -47,8 +47,8 @@ export default function ListingCard({ product }: { product: Product }) {
       </Link>
 
       {/* name + quick-add */}
-      <div className="mt-3 flex items-start justify-between gap-3">
-        <h3 className="text-[16px] font-light leading-snug text-foreground">
+      <div className="mt-2 flex items-start justify-between gap-2 sm:mt-3 sm:gap-3">
+        <h3 className="text-[15px] font-light leading-[18px] text-foreground sm:text-[16px] sm:leading-snug">
           {product.name}
         </h3>
         <button
@@ -64,7 +64,7 @@ export default function ListingCard({ product }: { product: Product }) {
       </div>
 
       {/* price */}
-      <p className="mt-1 text-[14px] font-light text-foreground">
+      <p className="mt-1 text-[13px] font-light text-foreground sm:text-[14px]">
         {formatPrice(product.price)}
       </p>
 

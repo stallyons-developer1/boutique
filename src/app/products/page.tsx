@@ -28,7 +28,7 @@ export default function ProductsPage() {
         </nav>
 
         {/* centred heading */}
-        <h1 className="mt-10 mb-10 text-center font-serif text-4xl sm:text-5xl">
+        <h1 className="my-8 text-center font-serif text-[2rem] leading-tight sm:my-10 sm:text-5xl">
           Ready to Wear
         </h1>
 
@@ -36,7 +36,7 @@ export default function ProductsPage() {
         <ProductListing items={listing} />
 
         {/* descriptive text */}
-        <section className="mx-auto mt-24 max-w-2xl text-center">
+        <section className="mx-auto mt-16 max-w-2xl text-center sm:mt-24">
           <p className="text-sm leading-relaxed text-muted">
             Our ready-to-wear is where a considered wardrobe begins &mdash; fluid
             dresses, softly tailored jackets and knitwear spun from cashmere and
