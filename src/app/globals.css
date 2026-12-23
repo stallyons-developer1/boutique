@@ -170,3 +170,11 @@ html[data-snap="on"] {
     animation: none;
   }
 }
+
+/* product card note (Materials / How to Style / sizes) rising into place */
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

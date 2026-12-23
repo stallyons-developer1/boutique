@@ -8,12 +8,13 @@ import { cn } from "@/lib/utils";
  * Full-bleed "look" panel — one editorial photo filling the screen. While it is
  * on screen, the fixed bottom prompt bar (BottomPrompt) morphs into the look
  * card: product thumbnails, a wishlist tile, "Discover the look",
- * "Other suggestions" and ✕. "Other suggestions" cross-fades to the next look.
+ * "Other suggestions" and ✕. "Other suggestions" opens the look's lead product
+ * in the product sections right below (LookProductSections).
  */
 export default function LookSection() {
   const ref = useRef<HTMLElement>(null);
   const index = useLookStore((s) => s.index);
-  const setInView = useLookStore((s) => s.setInView);
+  const setInView = useLookStore((s) => s.setLookInView);
 
   // the card shows while most of this panel is on screen
   useEffect(() => {
@@ -32,6 +33,7 @@ export default function LookSection() {
   return (
     <section
       ref={ref}
+      id="the-look"
       aria-label="The look"
       className="snap-start relative h-svh min-h-[560px] w-full overflow-hidden bg-[#1a1714]"
     >

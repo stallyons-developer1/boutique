@@ -5,6 +5,7 @@ import NewArrivals from "@/components/shared/NewArrivals";
 import CreationsGrid from "@/components/shared/CreationsGrid";
 import ImmersiveQuote from "@/components/shared/ImmersiveQuote";
 import LookSection from "@/components/shared/LookSection";
+import LookProductSections from "@/components/shared/LookProductSections";
 
 export default function Home() {
   return (
@@ -25,6 +26,9 @@ export default function Home() {
 
       {/* the look — full-bleed photo; the bottom prompt bar morphs into the look card */}
       <LookSection />
+
+      {/* product gallery + description + suggestions — added under the look by "Other suggestions" */}
+      <LookProductSections />
 
       {/* selected creations — scrolling flex grid with hover zoom + reveal */}
       <CreationsGrid />
