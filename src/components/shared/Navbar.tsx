@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/shared/Logo";
 import { useScrolled } from "@/lib/useScrolled";
+import { useShop } from "@/lib/shopStore";
+import HeaderPanels, { CartPreview } from "@/components/shared/HeaderPanels";
 
 const links = [
   { href: "/products", label: "Shop" },
@@ -19,8 +21,16 @@ export default function Navbar() {
   const pathname = usePathname();
   const isHome = pathname === "/";
 
-  const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  // menu, history, wishlist and cart share one "open panel" slot, so opening
+  // one closes the others (as on the reference)
+  const panel = useShop((s) => s.panel);
+  const togglePanel = useShop((s) => s.togglePanel);
+  const closePanel = useShop((s) => s.closePanel);
+  const menuOpen = panel === "menu";
+  const closeMenu = useCallback(() => closePanel("menu"), [closePanel]);
+  const hasWish = useShop((s) => s.wishlist.length > 0);
+  const hasCart = useShop((s) => s.cart.length > 0);
+  const [cartHover, setCartHover] = useState(false);
   const scrolled = useScrolled();
 
   // header heart gives a small bump when a "liked" heart lands on it (see flyHeart)
@@ -43,18 +53,21 @@ export default function Navbar() {
       <header className="fixed bg-transparent text-white inset-x-0 top-0 z-50 transition-all duration-300">
         <div className="bg-[linear-gradient(#00000099,_#ffffff00)] items-start relative mx-auto flex max-w-[1600px] items-center justify-center p-6 transition-all duration-300 sm:p-12">
           {/* left — menu */}
-          <button
-            onClick={() => setMenuOpen(true)}
-            className={cn(
-              "absolute left-6 top-6 z-10 flex gap-2.5 text-sm transition-opacity duration-300 sm:left-12 sm:top-12",
-              menuOpen && "opacity-0",
-            )}
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-          >
-            <HamburgerIcon />
-            <span className="hidden sm:inline">Menu</span>
-          </button>
+          <div className="absolute left-6 top-6 z-10 flex items-start gap-4 sm:left-12 sm:top-12">
+            <button
+              onClick={() => togglePanel("menu")}
+              className={cn("flex gap-2.5 text-sm transition-opacity duration-300", menuOpen && "opacity-0")}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+            >
+              <HamburgerIcon />
+              <span className="hidden sm:inline">Menu</span>
+            </button>
+            {/* phones: history sits next to the menu */}
+            <IconBtn kind="history" label="My Journey" active={panel === "history"} className="md:hidden" onClick={() => togglePanel("history")}>
+              <HistoryIcon />
+            </IconBtn>
+          </div>
 
           {/* center — logo (scales a little on scroll). It is the only item in
               the flow, so justify-center puts it at the true centre; Menu and
@@ -70,18 +83,28 @@ export default function Navbar() {
 
           {/* right — icons */}
           <div className="absolute right-6 top-6 z-10 flex items-start gap-4 sm:right-12 sm:top-12 sm:gap-5">
-            <button aria-label="Recently viewed" className="hidden sm:block">
+            <IconBtn kind="history" label="My Journey" active={panel === "history"} className="hidden md:flex" onClick={() => togglePanel("history")}>
               <HistoryIcon />
-            </button>
-            <button aria-label="Wishlist" className="relative">
-              <span ref={heartRef} data-wishlist-target className="block">
+            </IconBtn>
+            <IconBtn kind="wishlist" label="My Wishlist" active={panel === "wishlist"} onClick={() => togglePanel("wishlist")}>
+              <span ref={heartRef} data-wishlist-target className="relative block">
                 <HeartIcon />
+                {hasWish && <Dot />}
               </span>
-              <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-accent" />
-            </button>
-            <Link href="/cart" aria-label="Cart">
-              <BagIcon />
-            </Link>
+            </IconBtn>
+            <IconBtn
+              kind="cart"
+              label="My Selection"
+              active={panel === "cart"}
+              onClick={() => togglePanel("cart")}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setCartHover(true)}
+              onPointerLeave={() => setCartHover(false)}
+            >
+              <span className="relative block">
+                <BagIcon />
+                {hasCart && <Dot />}
+              </span>
+            </IconBtn>
           </div>
         </div>
       </header>
@@ -90,7 +113,52 @@ export default function Navbar() {
       {!isHome && <div aria-hidden className="h-16" />}
 
       <MenuPanel open={menuOpen} onClose={closeMenu} />
+      <HeaderPanels />
+      <CartPreview hover={cartHover} />
     </>
+  );
+}
+
+/** Header icon button with the soft hover circle; it stays lit while its panel is open. */
+function IconBtn({
+  kind,
+  label,
+  active,
+  className,
+  children,
+  ...rest
+}: {
+  kind: "history" | "wishlist" | "cart";
+  label: string;
+  active: boolean;
+  className?: string;
+  children: ReactNode;
+} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">) {
+  return (
+    <button
+      type="button"
+      data-panel-trigger={kind}
+      aria-label={`${active ? "Close" : "Open"} ${label}`}
+      aria-expanded={active}
+      className={cn(
+        "relative flex items-center justify-center before:absolute before:size-[2em] before:rounded-full before:bg-white/10 before:opacity-0 before:transition-opacity hover:before:opacity-100",
+        active && "before:opacity-100",
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** White dot on an icon that holds items; pops in with a slight overshoot. */
+function Dot() {
+  return (
+    <span
+      aria-hidden
+      className="absolute left-full top-0 -ml-1 -mt-0.5 size-[5px] rounded-full bg-white [animation:dot-in_400ms_cubic-bezier(0.17,0.89,0.32,1.27)_both]"
+    />
   );
 }
 

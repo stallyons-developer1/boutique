@@ -7,3 +7,7 @@ export function cn(...classes: Array<string | false | null | undefined>) {
 export function formatPrice(amount: number) {
   return "Rs " + amount.toLocaleString("en-PK");
 }
+
+/** Tailwind `object-*` position class → CSS object-position for thumbnails. */
+export const posOf = (cls?: string) =>
+  cls === "object-top" ? "top" : cls === "object-bottom" ? "bottom" : "center";

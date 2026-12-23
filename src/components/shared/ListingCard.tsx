@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/products";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, posOf } from "@/lib/utils";
+import WishButton, { QuickAddButton } from "@/components/shared/WishButton";
 
 /**
  * Product-listing tile, laid out like the reference boutique's ready-to-wear
@@ -10,8 +11,17 @@ import { formatPrice } from "@/lib/utils";
  * Colour swatches stand in for photography until real imagery is added.
  */
 export default function ListingCard({ product }: { product: Product }) {
+  const item = {
+    id: `p-${product.slug}`,
+    name: product.name,
+    price: product.price,
+    image: product.image ?? "/editorial/1.webp",
+    pos: posOf(product.imagePos),
+    href: `/products/${product.slug}`,
+  };
   return (
     <div className="group">
+      <div className="relative">
       <Link
         href={`/products/${product.slug}`}
         aria-label={product.name}
@@ -33,34 +43,31 @@ export default function ListingCard({ product }: { product: Product }) {
             />
           )}
         </div>
-        {/* wishlist heart, top-right */}
-        <span
-          aria-hidden
-          className="absolute right-2 top-2 z-10 grid size-7 place-items-center sm:right-3 sm:top-3 sm:size-9 rounded-full bg-white/80 text-foreground/80 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-        >
-          <svg className="size-3.5 sm:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
-          </svg>
-        </span>
         {/* thin colour indicator bar, bottom-left */}
         <span aria-hidden className="absolute bottom-3 left-3 h-[2px] w-9 bg-foreground/70" />
       </Link>
+      {/* wishlist heart, top-right (always shown on touch screens) */}
+      <WishButton
+        item={item}
+        className="absolute right-2 top-2 z-10 grid size-7 place-items-center rounded-full bg-white/80 text-foreground/80 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100 sm:right-3 sm:top-3 sm:size-9 [@media(hover:none)]:opacity-100"
+        iconClassName="size-3.5 sm:size-4"
+      />
+      </div>
 
       {/* name + quick-add */}
       <div className="mt-2 flex items-start justify-between gap-2 sm:mt-3 sm:gap-3">
         <h3 className="text-[15px] font-light leading-[18px] text-foreground sm:text-[16px] sm:leading-snug">
           {product.name}
         </h3>
-        <button
-          type="button"
-          aria-label={`Add ${product.name}`}
+        <QuickAddButton
+          item={item}
           className="mt-0.5 shrink-0 text-foreground/60 transition-colors hover:text-foreground"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-        </button>
+        </QuickAddButton>
       </div>
 
       {/* price */}

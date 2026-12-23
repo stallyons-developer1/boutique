@@ -1,5 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
+import { WishTile } from "@/components/shared/WishButton";
+import { posOf } from "@/lib/utils";
 
 /**
  * Editorial split panel — a tall feature image pinned on the left while a
@@ -30,29 +31,18 @@ const cards: Card[] = [
   // { src: "/hero/05.jpeg", alt: "Winter carousel campaign" },
 ];
 
-function Heart({ small }: { small?: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={`absolute z-10 grid place-items-center rounded-full bg-black/25 text-white/85 ring-1 ring-white/20 backdrop-blur-md transition-colors duration-300 group-hover:bg-black/40 group-hover:text-white ${
-        small ? "bottom-2 right-2 size-6" : "bottom-3 right-3 size-10"
-      }`}
-    >
-      <svg
-        width={small ? 11 : 17}
-        height={small ? 11 : 17}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
-      </svg>
-    </span>
-  );
-}
+const HEART_BASE =
+  "absolute z-10 grid place-items-center rounded-full bg-black/25 text-white/85 ring-1 ring-white/20 backdrop-blur-md transition-colors duration-300 group-hover:bg-black/40 group-hover:text-white";
+const HEART = { small: `${HEART_BASE} bottom-2 right-2 size-6`, big: `${HEART_BASE} bottom-3 right-3 size-10` };
+const ICON = { small: "size-[11px]", big: "size-[17px]" };
+
+const itemOf = (c: { src: string; alt: string; pos?: string }) => ({
+  id: `look-${c.src}`,
+  name: c.alt,
+  image: c.src,
+  pos: posOf(c.pos),
+  href: "/products",
+});
 
 /** `sizes` = how wide the card shows: the big sticky image is half the screen
     on desktop, the masonry cards a quarter (half of the right half). */
@@ -74,16 +64,16 @@ type Card = { src: string; alt: string; big?: boolean };
 /** One phone-layout tile; `tall` tiles fill both rows of their trio. */
 function MobileTile({ c, tall, sizes }: { c: Card; tall?: boolean; sizes: string }) {
   return (
-    <Link
-      href="/products"
-      aria-label={c.alt}
+    <WishTile
+      heartClassName={HEART.small}
+      iconClassName={ICON.small}
+      item={itemOf(c)}
       className={`group relative block overflow-hidden rounded-[2px] bg-foreground/5 ${
         tall ? "row-span-2 aspect-[196/400]" : "h-full"
       }`}
     >
       <CardImg src={c.src} sizes={sizes} />
-      <Heart small />
-    </Link>
+    </WishTile>
   );
 }
 
@@ -121,14 +111,14 @@ function MobileEditorialGrid() {
     <section className="snap-start relative w-full bg-background px-6 pb-[100px] pt-10 lg:hidden">
       <div className="flex flex-col gap-2">
         <MobileTrio tall={bigs[0]} small={[smalls[0], smalls[1]]} />
-        <Link
-          href="/products"
-          aria-label={feature.alt}
+        <WishTile
+          heartClassName={HEART.small}
+          iconClassName={ICON.small}
+          item={itemOf(feature)}
           className="group relative block aspect-[342/480] overflow-hidden rounded-[2px] bg-foreground/5"
         >
           <CardImg src={feature.src} pos={feature.pos} sizes="100vw" />
-          <Heart small />
-        </Link>
+        </WishTile>
         <MobileTrio tall={bigs[1]} small={[smalls[2], smalls[3]]} flip />
       </div>
     </section>
@@ -153,14 +143,14 @@ function DesktopEditorialGrid() {
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
         {/* LEFT — full feature image, pinned (one screen) while the page scrolls */}
         <div className="mb-3 sm:mb-4 lg:sticky lg:top-[var(--pad)] lg:mb-0 lg:h-[calc(100vh_-_2_*_var(--pad))]">
-          <Link
-            href="/products"
-            aria-label={feature.alt}
+          <WishTile
+            heartClassName={HEART.big}
+            iconClassName={ICON.big}
+            item={itemOf(feature)}
             className="group relative block aspect-[4/5] overflow-hidden rounded-[2px] bg-foreground/5 lg:aspect-auto lg:h-full"
           >
             <CardImg src={feature.src} pos={feature.pos} sizes="(min-width: 1024px) 50vw, 100vw" />
-            <Heart />
-          </Link>
+          </WishTile>
         </div>
 
         {/* RIGHT — masonry columns that scroll with the page. A `big` card is
@@ -170,10 +160,11 @@ function DesktopEditorialGrid() {
             margin so the column ends flush (no extra gap at the bottom). */}
         <div className="columns-2 gap-3 -mb-3 sm:gap-4 sm:-mb-4">
           {cards.map((c) => (
-            <Link
+            <WishTile
+              heartClassName={HEART.big}
+              iconClassName={ICON.big}
               key={c.src}
-              href="/products"
-              aria-label={c.alt}
+              item={itemOf(c)}
               className={`group relative mb-3 block break-inside-avoid overflow-hidden rounded-[2px] bg-foreground/5 sm:mb-4 ${
                 c.big
                   ? "aspect-[4/5] lg:aspect-auto lg:h-[calc(100vh_-_2_*_var(--pad))]"
@@ -181,8 +172,7 @@ function DesktopEditorialGrid() {
               }`}
             >
               <CardImg src={c.src} sizes="(min-width: 1024px) 25vw, 50vw" />
-              <Heart />
-            </Link>
+            </WishTile>
           ))}
         </div>
       </div>

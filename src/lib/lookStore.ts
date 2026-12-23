@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { getLookProduct, lookShopItem } from "@/lib/lookProducts";
+import { useShop } from "@/lib/shopStore";
 
 /**
  * Shared state between the full-bleed "look" section, the product sections
@@ -80,15 +82,12 @@ type LookState = {
   openSeq: number;
   /** product card shrunk to its compact bar (while scrolling down) */
   compact: boolean;
-  /** wishlist state for look products */
-  wish: Record<string, boolean>;
   setLookInView: (v: boolean) => void;
   setProductInView: (v: boolean) => void;
   dismiss: () => void;
   openProduct: (id: string) => void;
   closeProduct: () => void;
   setCompact: (v: boolean) => void;
-  toggleWish: (id: string) => void;
 };
 
 type ZoneFields = Pick<LookState, "lookInView" | "productInView" | "productId">;
@@ -111,13 +110,15 @@ export const useLookStore = create<LookState>((set) => {
     productId: null,
     openSeq: 0,
     compact: false,
-    wish: {},
     setLookInView: (v) => patch(() => ({ lookInView: v })),
     setProductInView: (v) => patch(() => ({ productInView: v })),
     dismiss: () => set({ dismissed: true }),
-    openProduct: (id) => patch((s) => ({ productId: id, openSeq: s.openSeq + 1, compact: false })),
+    openProduct: (id) => {
+      const p = getLookProduct(id);
+      if (p) useShop.getState().logProduct(lookShopItem(p)); // → My Journey
+      patch((s) => ({ productId: id, openSeq: s.openSeq + 1, compact: false }));
+    },
     closeProduct: () => patch(() => ({ productId: null, productInView: false, compact: false })),
     setCompact: (v) => set((s) => (s.compact === v ? s : { compact: v })),
-    toggleWish: (id) => set((s) => ({ wish: { ...s.wish, [id]: !s.wish[id] } })),
   };
 });

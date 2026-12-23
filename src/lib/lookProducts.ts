@@ -178,3 +178,8 @@ export const LOOK_PRODUCTS: LookProduct[] = [
 ];
 
 export const getLookProduct = (id: string | null) => LOOK_PRODUCTS.find((p) => p.id === id) ?? null;
+
+/** A look product as a wishlist / cart / history entry. */
+export function lookShopItem(p: LookProduct) {
+  return { id: p.id, name: p.name, price: p.price, image: p.gallery[0].src, pos: p.gallery[0].pos, href: "/" };
+}

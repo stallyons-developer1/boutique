@@ -177,6 +177,10 @@ html[data-snap="on"] {
 }
 
 /* product card note (Materials / How to Style / sizes) rising into place */
+@keyframes dot-in {
+  from { transform: scale(0); }
+}
+
 @keyframes note-in {
   from {
     opacity: 0;

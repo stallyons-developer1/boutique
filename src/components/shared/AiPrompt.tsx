@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useShop } from "@/lib/shopStore";
 import { cn } from "@/lib/utils";
 
 /* Rotating example prompts (the real site cycles its placeholder). */
@@ -68,6 +69,7 @@ export default function AiPrompt() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!value.trim()) return;
+    useShop.getState().logPrompt(value.trim()); // → My Journey
     // TODO: send `value` to the AI endpoint (Phase 6 — Claude API)
     alert(`Prompt: ${value}`);
   }

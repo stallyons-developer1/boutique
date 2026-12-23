@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/shared/Reveal";
+import WishButton from "@/components/shared/WishButton";
+import { posOf } from "@/lib/utils";
 
 /**
  * "Selected creations" product grid — a full-width flex-wrap grid of portrait
@@ -25,26 +27,8 @@ const creations = [
   { src: "/editorial/5.webp", name: "Metallic slingback heel", pos: "object-center" },
 ];
 
-function Heart() {
-  return (
-    <span
-      aria-hidden
-      className="absolute bottom-2 right-2 z-10 grid size-7 place-items-center sm:bottom-3 sm:right-3 sm:size-10 rounded-full bg-black/20 text-white/90 ring-1 ring-white/20 backdrop-blur-md transition-colors duration-300 group-hover:bg-black/40"
-    >
-      <svg
-        className="size-3 sm:size-[17px]"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
-      </svg>
-    </span>
-  );
-}
+const HEART =
+  "absolute bottom-2 right-2 z-10 grid size-7 place-items-center sm:bottom-3 sm:right-3 sm:size-10 rounded-full bg-black/20 text-white/90 ring-1 ring-white/20 backdrop-blur-md transition-colors duration-300 group-hover/cta:bg-black/40";
 
 export default function CreationsGrid() {
   return (
@@ -53,8 +37,8 @@ export default function CreationsGrid() {
       <div className="mx-auto grid grid-cols-2 gap-x-1 gap-y-7 sm:gap-y-16 lg:grid-cols-3 lg:gap-y-12">
         {creations.map((c, i) => (
           <div key={c.src}>
-            <Reveal delay={(i % 3) * 100}>
-              <Link href="/products" aria-label={c.name} className="group/cta block">
+            <Reveal delay={(i % 3) * 100} className="group/cta relative">
+              <Link href="/products" aria-label={c.name} className="block">
                 {/* 4:5 image, inner layer zooms to 1.05 on hover */}
                 <div className="relative aspect-[4/5] overflow-hidden  bg-foreground/5">
                   <div
@@ -70,7 +54,6 @@ export default function CreationsGrid() {
                       draggable={false}
                     />
                   </div>
-                  <Heart />
                 </div>
 
                 {/* caption: the name "rolls" up on hover (base slides out, a
@@ -96,6 +79,14 @@ export default function CreationsGrid() {
                   </span>
                 </div>
               </Link>
+              {/* heart sits over the image's bottom-right corner (outside the link) */}
+              <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/5]">
+                <WishButton
+                  item={{ id: `cr-${c.src}`, name: c.name, image: c.src, pos: posOf(c.pos), href: "/products" }}
+                  className={`pointer-events-auto ${HEART}`}
+                  iconClassName="size-3 sm:size-[17px]"
+                />
+              </div>
             </Reveal>
           </div>
         ))}

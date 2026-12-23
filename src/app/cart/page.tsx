@@ -1,45 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
-import { products } from "@/lib/products";
 import { formatPrice } from "@/lib/utils";
+import { cartSubtotal, useShop } from "@/lib/shopStore";
 
-/* Dummy cart lines for now — Phase 6 me zustand store se aayenge. */
-type Line = { slug: string; size: string; qty: number };
-
-const initialLines: Line[] = [
-  { slug: "ivory-silk-dress", size: "M", qty: 1 },
-  { slug: "cashmere-knit", size: "S", qty: 2 },
-];
-
+/* Cart lines come from the shared shop store (same as the header's
+   "My Selection" panel), saved in localStorage. */
 export default function CartPage() {
-  const [lines, setLines] = useState<Line[]>(initialLines);
+  const cart = useShop((s) => s.cart);
+  const hydrated = useShop((s) => s.hydrated);
+  const setLineQty = useShop((s) => s.setQty);
+  const removeLine = useShop((s) => s.removeLine);
 
   function setQty(i: number, delta: number) {
-    setLines((prev) =>
-      prev.map((l, idx) =>
-        idx === i ? { ...l, qty: Math.max(1, l.qty + delta) } : l,
-      ),
-    );
+    const l = cart[i];
+    if (l) setLineQty(l.key, Math.max(1, l.qty + delta));
   }
 
   function remove(i: number) {
-    setLines((prev) => prev.filter((_, idx) => idx !== i));
+    const l = cart[i];
+    if (l) removeLine(l.key);
   }
 
-  const detailed = lines
-    .map((l) => ({ line: l, product: products.find((p) => p.slug === l.slug)! }))
-    .filter((x) => x.product);
+  const detailed = cart.map((l) => ({ line: l, product: { name: l.name, price: l.price ?? 0, image: l.image, pos: l.pos } }));
 
-  const subtotal = detailed.reduce(
-    (sum, { line, product }) => sum + product.price * line.qty,
-    0,
-  );
+  const subtotal = cartSubtotal(cart);
   const shipping = subtotal > 10000 || subtotal === 0 ? 0 : 500;
   const total = subtotal + shipping;
+
+  // wait for the saved cart before deciding it's empty
+  if (!hydrated) return <Container className="min-h-[60vh] py-24">{null}</Container>;
 
   if (detailed.length === 0) {
     return (
@@ -65,16 +58,15 @@ export default function CartPage() {
         {/* line items */}
         <ul className="divide-y divide-border border-y border-border">
           {detailed.map(({ line, product }, i) => (
-            <li key={i} className="flex gap-4 py-6">
-              <div
-                className="h-28 w-24 shrink-0 rounded-lg"
-                style={{ backgroundColor: product.color }}
-              />
+            <li key={line.key} className="flex gap-4 py-6">
+              <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-foreground/5">
+                <Image src={product.image} alt="" fill sizes="96px" className="object-cover" style={{ objectPosition: product.pos }} />
+              </div>
               <div className="flex flex-1 flex-col">
                 <div className="flex justify-between gap-2">
                   <div>
                     <h3 className="font-medium">{product.name}</h3>
-                    <p className="text-sm text-muted">Size {line.size}</p>
+                    <p className="text-sm text-muted">{line.size ? `Size ${line.size}` : "One size"}</p>
                   </div>
                   <span className="font-medium">
                     {formatPrice(product.price * line.qty)}

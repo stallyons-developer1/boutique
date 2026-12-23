@@ -4,7 +4,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { LOOKS, useLookStore, zoneOf } from "@/lib/lookStore";
-import { getLookProduct, type LookProduct } from "@/lib/lookProducts";
+import { getLookProduct, lookShopItem, type LookProduct } from "@/lib/lookProducts";
+import { useShop } from "@/lib/shopStore";
 import { flyHeart } from "@/lib/flyHeart";
 import { cn, formatPrice } from "@/lib/utils";
 
@@ -86,8 +87,9 @@ function LookCard({ open }: { open: boolean }) {
   const openProduct = useLookStore((s) => s.openProduct);
   const dismiss = useLookStore((s) => s.dismiss);
   const look = LOOKS[index];
-  const [saved, setSaved] = useState<Record<string, boolean>>({});
-  const isSaved = !!saved[look.id];
+  const lookItem = { id: `look:${look.id}`, name: `The look — ${look.items[0].name}`, image: look.image, pos: look.imagePos, href: "/" };
+  const isSaved = useShop((s) => s.wishlist.some((w) => w.id === lookItem.id));
+  const toggleWish = useShop((s) => s.toggleWish);
 
   return (
     <div
@@ -146,7 +148,7 @@ function LookCard({ open }: { open: boolean }) {
           type="button"
           onClick={(e) => {
             if (!isSaved) flyHeart(e.currentTarget);
-            setSaved((s) => ({ ...s, [look.id]: !s[look.id] }));
+            toggleWish(lookItem);
           }}
           aria-pressed={isSaved}
           aria-label={isSaved ? "Remove look from wishlist" : "Save look to wishlist"}
@@ -244,8 +246,9 @@ function ProductLayer({ open, height, compact }: { open: boolean; height: number
 
 function ProductCard({ product, height, compact }: { product: LookProduct; height: number; compact: boolean }) {
   const dismiss = useLookStore((s) => s.dismiss);
-  const saved = !!useLookStore((s) => s.wish[product.id]);
-  const toggleWish = useLookStore((s) => s.toggleWish);
+  const saved = useShop((s) => s.wishlist.some((w) => w.id === product.id));
+  const toggleWish = useShop((s) => s.toggleWish);
+  const addLine = useShop((s) => s.addToCart);
   const [note, setNote] = useState<Note>(null);
   const [size, setSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
@@ -256,7 +259,7 @@ function ProductCard({ product, height, compact }: { product: LookProduct; heigh
       setNote("size");
       return;
     }
-    // TODO: real cart store (Phase 6)
+    addLine(lookShopItem(product), size);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1600);
   };
@@ -335,7 +338,7 @@ function ProductCard({ product, height, compact }: { product: LookProduct; heigh
                 type="button"
                 onClick={(e) => {
                   if (!saved) flyHeart(e.currentTarget);
-                  toggleWish(product.id);
+                  toggleWish(lookShopItem(product));
                 }}
                 aria-pressed={saved}
                 aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}

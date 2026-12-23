@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { WishTile } from "@/components/shared/WishButton";
+import { posOf } from "@/lib/utils";
 
 /**
  * "New Arrivals" product panel — a centered serif heading + subtitle above a
@@ -15,34 +17,17 @@ const items = [
   { src: "/hero/04.jpeg", alt: "Knit cardigan and felt hat", pos: "object-top" },
 ];
 
-function Heart() {
-  return (
-    <span
-      aria-hidden
-      className="absolute bottom-2 right-2 z-10 grid size-7 place-items-center rounded-full bg-black/20 text-white/90 ring-1 ring-white/20 backdrop-blur-md transition-colors duration-300 group-hover:bg-black/35 sm:bottom-3 sm:right-3 sm:size-10"
-    >
-      <svg
-        className="size-3 sm:size-[17px]"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
-      </svg>
-    </span>
-  );
-}
+const HEART =
+  "absolute bottom-2 right-2 z-10 grid size-7 place-items-center rounded-full bg-black/20 text-white/90 ring-1 ring-white/20 backdrop-blur-md transition-colors duration-300 group-hover:bg-black/35 sm:bottom-3 sm:right-3 sm:size-10";
 
 type Item = (typeof items)[number];
 
 function Card({ p, sizes, className = "" }: { p: Item; sizes: string; className?: string }) {
   return (
-    <Link
-      href="/products"
-      aria-label={p.alt}
+    <WishTile
+      item={{ id: `new-${p.src}`, name: p.alt, image: p.src, pos: posOf(p.pos), href: "/products" }}
+      heartClassName={HEART}
+      iconClassName="size-3 sm:size-[17px]"
       className={`group relative block aspect-[4/5] overflow-hidden rounded-[2px] bg-foreground/5 ${className}`}
     >
       <Image
@@ -53,8 +38,7 @@ function Card({ p, sizes, className = "" }: { p: Item; sizes: string; className?
         className={`object-cover ${p.pos} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
         draggable={false}
       />
-      <Heart />
-    </Link>
+    </WishTile>
   );
 }
 

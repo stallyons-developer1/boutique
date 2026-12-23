@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { getLookProduct, LOOK_PRODUCTS, type LookProduct, type Shot } from "@/lib/lookProducts";
+import { getLookProduct, lookShopItem, LOOK_PRODUCTS, type LookProduct, type Shot } from "@/lib/lookProducts";
+import { useShop } from "@/lib/shopStore";
 import { useLookStore } from "@/lib/lookStore";
 import { glideTo } from "@/lib/glideTo";
 import { flyHeart } from "@/lib/flyHeart";
@@ -363,8 +364,8 @@ function Description({ product }: { product: LookProduct }) {
 
 function Suggestions({ currentId }: { currentId: string }) {
   const openProduct = useLookStore((s) => s.openProduct);
-  const wish = useLookStore((s) => s.wish);
-  const toggleWish = useLookStore((s) => s.toggleWish);
+  const wishlist = useShop((s) => s.wishlist);
+  const toggleWish = useShop((s) => s.toggleWish);
   const items = LOOK_PRODUCTS.filter((p) => p.id !== currentId);
   const current = getLookProduct(currentId);
 
@@ -413,7 +414,7 @@ function Suggestions({ currentId }: { currentId: string }) {
         >
           <div className="inline-flex h-[min(417px,calc(100svh-160px))] gap-5 px-5 lg:h-[min(628px,calc(100svh-120px))] lg:gap-10 lg:px-10">
             {items.map((p) => {
-              const saved = !!wish[p.id];
+              const saved = wishlist.some((w) => w.id === p.id);
               return (
                 <div key={p.id} data-card className="group/card relative aspect-[4/5] h-full snap-center">
                   <button
@@ -433,7 +434,7 @@ function Suggestions({ currentId }: { currentId: string }) {
                     type="button"
                     onClick={(e) => {
                       if (!saved) flyHeart(e.currentTarget);
-                      toggleWish(p.id);
+                      toggleWish(lookShopItem(p));
                     }}
                     aria-pressed={saved}
                     aria-label={saved ? `Remove ${p.name} from wishlist` : `Save ${p.name} to wishlist`}
