@@ -30,7 +30,7 @@ export default function BottomPrompt() {
   const chipVisible = mounted && !scrolledFar;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex flex-col items-center gap-4 px-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex flex-col items-center gap-4 px-4 sm:bottom-6 sm:px-6">
       {/* find-gift chip — plain opacity fade, keeps its size/position */}
       <button
         type="button"

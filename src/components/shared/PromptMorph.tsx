@@ -159,7 +159,15 @@ function LookCard({ open }: { open: boolean }) {
 
       {/* row 2 — actions */}
       <div className="flex gap-2 p-4">
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {/* scrolls sideways when the pills don't fit (phones); the right edge
+            fades so the cut-off pill reads as "more this way" */}
+        <div
+          className="flex min-w-0 flex-1 gap-2 overflow-x-auto rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{
+            WebkitMaskImage: "linear-gradient(to right, #000 calc(100% - 20px), transparent)",
+            maskImage: "linear-gradient(to right, #000 calc(100% - 20px), transparent)",
+          }}
+        >
           <Pill href="/products">Discover the look</Pill>
           <Pill onClick={() => openProduct(look.lead)}>Other suggestions</Pill>
         </div>

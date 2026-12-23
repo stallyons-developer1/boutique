@@ -29,11 +29,10 @@ function Heart() {
   return (
     <span
       aria-hidden
-      className="absolute bottom-3 right-3 z-10 grid size-10 place-items-center rounded-full bg-black/20 text-white/90 ring-1 ring-white/20 backdrop-blur-md transition-colors duration-300 group-hover:bg-black/40"
+      className="absolute bottom-2 right-2 z-10 grid size-7 place-items-center sm:bottom-3 sm:right-3 sm:size-10 rounded-full bg-black/20 text-white/90 ring-1 ring-white/20 backdrop-blur-md transition-colors duration-300 group-hover:bg-black/40"
     >
       <svg
-        width="17"
-        height="17"
+        className="size-3 sm:size-[17px]"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -49,9 +48,9 @@ function Heart() {
 
 export default function CreationsGrid() {
   return (
-    <section className="snap-start w-full bg-[#f1ede7] p-1 pb-28 sm:pb-40">
+    <section className="snap-start w-full bg-[#f1ede7] p-1 pb-[120px] sm:pb-40">
   
-      <div className="mx-auto grid grid-cols-2 gap-x-1 gap-y-16 lg:grid-cols-3 lg:gap-y-12">
+      <div className="mx-auto grid grid-cols-2 gap-x-1 gap-y-7 sm:gap-y-16 lg:grid-cols-3 lg:gap-y-12">
         {creations.map((c, i) => (
           <div key={c.src}>
             <Reveal delay={(i % 3) * 100}>
@@ -76,7 +75,7 @@ export default function CreationsGrid() {
 
                 {/* caption: the name "rolls" up on hover (base slides out, a
                     duplicate slides in) + a chevron that nudges right */}
-                <div className="mt-4 flex items-center gap-1.5 text-[15px] font-light text-foreground">
+                <div className="mt-2 flex items-center gap-1.5 text-[15px] sm:mt-4 font-light text-foreground">
                   <span className="relative inline-block overflow-hidden leading-[1.4]">
                     <span
                       className="block transition-transform duration-500 ease-[var(--ease)] group-hover/cta:-translate-y-full"

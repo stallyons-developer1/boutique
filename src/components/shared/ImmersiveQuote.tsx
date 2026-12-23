@@ -133,12 +133,12 @@ export default function ImmersiveQuote() {
       />
 
       {/* content */}
-      <div className="relative z-10 flex flex-col items-center gap-12 px-6 text-center sm:gap-16">
+      <div className="relative z-10 flex flex-col items-center gap-8 px-10 text-center sm:gap-16 sm:px-6">
         <Ornament shown={shown} delay={0} />
 
         {/* the whole line rises once as a block (container transform) */}
         <p
-          className="max-w-[14.7em] font-serif text-[clamp(1.9rem,4.6vw,3.5rem)] font-light leading-[1.12] text-white will-change-transform"
+          className="max-w-[14.7em] font-serif text-[32px] font-light leading-none sm:text-[clamp(1.9rem,4.6vw,3.5rem)] sm:leading-[1.12] text-white will-change-transform"
           style={{
             transform: shown ? "translateY(0)" : `translateY(${RISE}px)`,
             transition: `transform ${RISE_DUR}ms ${EASE}`,

@@ -34,32 +34,36 @@ export default function EditorialSection() {
             draggable={false}
           />
         ))}
+        {/* phones: the text sits over the photo's centre, so veil it a little
+            (as the reference does); desktop keeps the clean photo */}
+        <div className="absolute inset-0 bg-black/30 sm:hidden" />
         {/* legibility washes: darker on the left + bottom where the text sits */}
         {/* <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/25 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" /> */}
       </div>
 
-      {/* content column (left) */}
-      <div className="relative z-10 flex min-h-screen flex-col px-6 sm:px-12 lg:px-28">
-        <div className="max-w-xl pt-28 sm:pt-36">
-          <h2 className="font-serif text-5xl leading-[1.04] sm:text-6xl">
+      {/* content column — phones: centred text + thumbnails at the bottom
+          (reference mobile layout); sm+: text top-left, thumbnails bottom-left */}
+      <div className="relative z-10 flex h-svh min-h-[560px] flex-col px-5 pb-[148px] pt-20 sm:h-auto sm:min-h-screen sm:px-12 sm:pb-0 sm:pt-0 lg:px-28">
+        <div className="mb-5 mt-auto text-center sm:mb-0 sm:mt-0 sm:max-w-xl sm:pt-36 sm:text-left">
+          <h2 className="font-serif text-[2rem] leading-[1.1] sm:text-6xl sm:leading-[1.04]">
             Made for
             <br />
             the moment
           </h2>
-          <p className="mt-5 max-w-sm text-base text-white/80">
+          <p className="mx-auto mt-2.5 max-w-sm text-[13px] leading-[18px] text-white/80 sm:mx-0 sm:mt-5 sm:text-base">
             Standout pieces, chosen for the evenings that matter.
           </p>
           <Link
             href="/products"
-            className="mt-8 inline-flex items-center rounded-full bg-black/35 px-8 py-3.5 text-sm tracking-wide text-[#eae3d5] backdrop-blur-2xl transition-colors duration-300 hover:bg-black/45"
+            className="mt-[22px] inline-flex items-center rounded-full bg-black/35 px-8 py-3.5 text-sm tracking-wide sm:mt-8 text-[#eae3d5] backdrop-blur-2xl transition-colors duration-300 hover:bg-black/45"
           >
             Explore the edit
           </Link>
         </div>
 
         {/* thumbnail "look" selector (bottom-left) */}
-        <div className="mt-auto flex gap-3 pb-44 sm:gap-6">
+        <div className="mx-auto flex gap-0.5 sm:mx-0 sm:mt-auto sm:gap-6 sm:pb-44">
           {looks.map((l, i) => (
             <button
               key={i}
@@ -67,7 +71,7 @@ export default function EditorialSection() {
               onClick={() => setActive(i)}
               aria-label={l.label}
               aria-pressed={i === active}
-              className="relative shrink-0 p-2 transition duration-300 sm:p-2.5"
+              className="relative shrink-0 px-1 py-[5px] transition duration-300 sm:p-2.5"
             >
               {/* active frame — frosted white-bordered overlay, fades in on active */}
               <div
@@ -75,7 +79,7 @@ export default function EditorialSection() {
                   i === active ? "opacity-100" : "opacity-0"
                 }`}
               />
-              <div className="relative h-24 w-16 overflow-hidden sm:h-42 sm:w-30">
+              <div className="relative h-[78px] w-[58px] overflow-hidden sm:h-42 sm:w-30">
                 <Image
                   src={l.img}
                   alt=""
