@@ -28,14 +28,16 @@ export default function BottomPrompt() {
 
   useEffect(() => setMounted(true), []);
 
-  // Lift the bar as the revealed footer rises past it. The footer-reveal
-  // wrapper sits at the end of the page; once its top edge climbs above the
-  // bar's resting line, push the group up by that overlap so the bar leaves
-  // with the last section and never sits on the footer.
+  // Lift the bar as the revealed footer rises into view. The footer-reveal
+  // wrapper sits at the end of the page; as it climbs up the viewport, keep the
+  // bar's bottom edge a margin ABOVE the footer's top, so the bar rides up with
+  // the last section and never sits on the footer.
   useEffect(() => {
     if (pathname !== "/") return;
     const group = groupRef.current;
     if (!group) return;
+
+    const GAP = 20; // px of breathing room between the bar and the footer edge
 
     let frame = 0;
     const measure = () => {
@@ -43,11 +45,11 @@ export default function BottomPrompt() {
       const footer = document.querySelector<HTMLElement>("[data-footer-reveal]");
       if (!footer) return;
       const footerTop = footer.getBoundingClientRect().top;
-      // the line the bar rests on (its top in the viewport)
-      const barTop = group.getBoundingClientRect().top + lift;
-      // positive once the footer has climbed above the bar
-      const overlap = barTop - footerTop;
-      setLift(Math.max(0, overlap));
+      // the bar's resting bottom edge (undo the current lift to get it)
+      const barBottom = group.getBoundingClientRect().bottom + lift;
+      // how far the bar must rise so its bottom clears the footer top + gap
+      const needed = barBottom - (footerTop - GAP);
+      setLift(Math.max(0, needed));
     };
     const onScroll = () => {
       if (frame) return;
