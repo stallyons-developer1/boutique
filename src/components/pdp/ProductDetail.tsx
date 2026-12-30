@@ -346,7 +346,7 @@ export default function ProductDetail({ product }: { product: CatalogProduct }) 
               </div>
 
               {/* boutique / help */}
-              <div className="flex w-full flex-col items-start lg:flex-row lg:justify-center lg:gap-[60px]">
+              <div className="flex w-full flex-col items-start lg:flex-row lg:flex-wrap lg:justify-center lg:gap-x-[60px]">
                 <UnderlineButton icon={<PinIcon />} onClick={() => setDrawer("boutique")}>
                   Find in boutique
                 </UnderlineButton>
@@ -489,7 +489,7 @@ function UnderlineButton({ icon, onClick, children }: { icon: ReactNode; onClick
     <button
       type="button"
       onClick={onClick}
-      className="mt-4 flex min-h-[42px] items-center gap-3 border-b border-[#1a202c]! text-[12px] font-light uppercase leading-3 tracking-[4px]"
+      className="mt-4 flex min-h-[42px] items-center gap-3 whitespace-nowrap border-b border-[#1a202c]! text-[12px] font-light uppercase leading-3 tracking-[4px]"
     >
       <span className="grid w-5 place-items-center">{icon}</span>
       {children}

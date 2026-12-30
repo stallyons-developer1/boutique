@@ -50,10 +50,10 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed bg-transparent text-white inset-x-0 top-0 z-50 transition-all duration-300">
+      <header className="pointer-events-none fixed bg-transparent text-white inset-x-0 top-0 z-50 transition-all duration-300">
         <div className="bg-[linear-gradient(#00000099,_#ffffff00)] items-start relative mx-auto flex max-w-[1600px] items-center justify-center p-6 transition-all duration-300 sm:p-12">
           {/* left — menu */}
-          <div className="absolute left-6 top-6 z-10 flex items-start gap-4 sm:left-12 sm:top-12">
+          <div className="pointer-events-auto absolute left-6 top-6 z-10 flex items-start gap-4 sm:left-12 sm:top-12">
             <button
               onClick={() => togglePanel("menu")}
               className={cn("flex gap-2.5 text-sm transition-opacity duration-300", menuOpen && "opacity-0")}
@@ -72,7 +72,7 @@ export default function Navbar() {
           {/* center — logo (scales a little on scroll). It is the only item in
               the flow, so justify-center puts it at the true centre; Menu and
               the icons are pinned to the edges instead. */}
-          <Link href="/" className="flex flex-col ">
+          <Link href="/" className="pointer-events-auto flex flex-col ">
             <Logo
               className={cn(
                 "transition-all duration-500",
@@ -82,7 +82,7 @@ export default function Navbar() {
           </Link>
 
           {/* right — icons */}
-          <div className="absolute right-6 top-6 z-10 flex items-start gap-4 sm:right-12 sm:top-12 sm:gap-5">
+          <div className="pointer-events-auto absolute right-6 top-6 z-10 flex items-start gap-4 sm:right-12 sm:top-12 sm:gap-5">
             <IconBtn kind="history" label="My Journey" active={panel === "history"} className="hidden md:flex" onClick={() => togglePanel("history")}>
               <HistoryIcon />
             </IconBtn>

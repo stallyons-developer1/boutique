@@ -37,8 +37,8 @@ export default async function ProductPage({ params }: Params) {
 
   return (
     // white page: pull up under the header spacer so no beige band shows
-    <div className="-mt-32 bg-white pt-32">
-      <div className="mb-[60px] flex flex-col gap-20">
+    <div className="-mt-32 bg-white pb-[60px] pt-32">
+      <div className="flex flex-col gap-20">
         <ProductDetail product={product} />
         <Recommendations
           groups={[
