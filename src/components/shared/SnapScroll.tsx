@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Footer from "@/components/shared/Footer";
+import { installSnapAssist } from "@/lib/snapAssist";
 
 /**
  * Native browser scroll with CSS scroll-snap for the section-to-section feel
@@ -26,6 +27,13 @@ export default function SnapScroll({ children }: { children: React.ReactNode }) 
     root.dataset.scrolledFar = "false";
     window.dispatchEvent(new Event("scrollstate"));
   }, [pathname, isHome]);
+
+  // trackpad / touch: a short scroll that snapped back moves on to the next
+  // section instead of feeling stuck (see snapAssist)
+  useEffect(() => {
+    if (!isHome) return;
+    return installSnapAssist();
+  }, [isHome]);
 
   useEffect(() => {
     const root = document.documentElement;
