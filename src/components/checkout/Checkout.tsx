@@ -7,6 +7,8 @@ import { cartCount, cartSubtotal, useShop, type CartLine } from "@/lib/shopStore
 import { cn, formatPrice } from "@/lib/utils";
 import { Logo } from "@/components/shared/Logo";
 import Drawer from "@/components/pdp/Drawer";
+import { CONTACT, CONTACT_HOURS } from "@/lib/contact";
+import { FREE_SHIPPING_FROM, lineAttrs as attrs, shippingFor } from "@/lib/cartLine";
 
 /**
  * Checkout, laid out after the reference boutique's one-page checkout:
@@ -21,13 +23,10 @@ import Drawer from "@/components/pdp/Drawer";
  */
 
 const STEPS = ["E-mail address", "Shipping", "Information", "Payment"] as const;
-const FREE_SHIPPING_FROM = 10000;
-const SHIPPING_FEE = 500;
 const BOUTIQUES = ["Lahore", "Karachi", "Islamabad"];
 const COUNTRIES = ["Pakistan", "United Arab Emirates", "Saudi Arabia", "Qatar", "United Kingdom", "United States", "Canada"];
 const TITLES = ["Mr.", "Ms.", "Miss", "Mrs."];
 // fill these in to make the help links live
-const CONTACT = { phone: "", whatsapp: "", email: "" };
 
 type Person = { title: string; first: string; last: string; phone: string };
 type Address = Person & { address: string; city: string; zip: string; state: string; country: string };
@@ -133,11 +132,6 @@ function validate(step: number, f: Form): Errors {
 
 const newOrderId = () => `MSN-${Date.now().toString(36).toUpperCase()}`;
 
-/** "Oat / M" → colour + size; a plain size otherwise */
-const attrs = (l: CartLine) => {
-  const [a, b] = (l.size ?? "").split(" / ");
-  return b ? { colour: a, size: b } : { colour: undefined, size: a || "One Size" };
-};
 
 export default function Checkout() {
   const cart = useShop((s) => s.cart);
@@ -160,7 +154,7 @@ export default function Checkout() {
 
   const lines = order?.lines ?? cart;
   const subtotal = order?.subtotal ?? cartSubtotal(cart);
-  const shipping = order?.shipping ?? (subtotal >= FREE_SHIPPING_FROM || subtotal === 0 ? 0 : SHIPPING_FEE);
+  const shipping = order?.shipping ?? shippingFor(subtotal);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const setIn = <K extends "contact" | "ship" | "bill" | "card">(k: K, field: keyof Form[K], v: string) =>
@@ -753,8 +747,7 @@ function InfoBlock() {
       <div className="xl:w-2/3 xl:pl-2.5">
         <h2 className="mb-2 text-[16px] font-normal uppercase leading-5 text-[#56575b]">May we help you?</h2>
         <p className="mb-5 text-[14px] leading-[18px] text-[#6f6f6f] xl:mb-4">
-          Our client service is available Monday to Saturday, 10 a.m. to 7 p.m. (PKT), to help with sizing, delivery and anything
-          about your order.
+          {CONTACT_HOURS}
         </p>
         <ul className="flex flex-wrap gap-4">
           {links.map((l) => (

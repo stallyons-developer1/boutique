@@ -59,6 +59,8 @@ type ShopState = {
   addToCart: (item: ShopItem, size?: string) => void;
   setQty: (key: string, qty: number) => void;
   removeLine: (key: string) => void;
+  /** puts a removed line back where it was (the cart's CANCEL) */
+  restoreLine: (line: CartLine, index: number) => void;
   /** empties the bag (after an order is placed) */
   clearCart: () => void;
 
@@ -129,6 +131,13 @@ export const useShop = create<ShopState>()(
             cart: qty < 1 ? s.cart.filter((l) => l.key !== key) : s.cart.map((l) => (l.key === key ? { ...l, qty } : l)),
           })),
         removeLine: (key) => set((s) => ({ cart: s.cart.filter((l) => l.key !== key) })),
+        restoreLine: (line, index) =>
+          set((s) => {
+            if (s.cart.some((l) => l.key === line.key)) return s;
+            const cart = [...s.cart];
+            cart.splice(Math.min(index, cart.length), 0, line);
+            return { cart };
+          }),
         clearCart: () => set({ cart: [] }),
 
         logPrompt: (text) => log({ id: uid(), at: Date.now(), kind: "prompt", text }),
