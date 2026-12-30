@@ -187,3 +187,16 @@ html[data-snap="on"] {
     transform: translateY(8px);
   }
 }
+
+/* product page: scroll areas without a visible scrollbar (gallery, strips) */
+.pdp-noscroll {
+  scrollbar-width: none;
+}
+.pdp-noscroll::-webkit-scrollbar {
+  display: none;
+}
+/* product page drawer: thin grey scrollbar */
+.pdp-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #c4c4c4 transparent;
+}
