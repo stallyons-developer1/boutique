@@ -80,7 +80,11 @@ function FooterReveal() {
   }, []);
 
   return (
-    <div className="snap-end relative" style={{ height, clipPath: "inset(0)" }}>
+    <div
+      data-footer-reveal
+      className="snap-end relative"
+      style={{ height, clipPath: "inset(0)" }}
+    >
       <div ref={innerRef} className="fixed inset-x-0 bottom-0">
         <Footer />
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import AiPrompt from "@/components/shared/AiPrompt";
 import PromptMorph from "@/components/shared/PromptMorph";
@@ -21,8 +21,52 @@ export default function BottomPrompt() {
   const scrolled = useScrolled(); // early: corner text
   const scrolledFar = useScrolled("scrolledFar"); // later: find-gift chip
   const [mounted, setMounted] = useState(false);
+  const groupRef = useRef<HTMLDivElement>(null);
+  // how far (px) to lift the whole group as the footer reveals, so the bar
+  // rides up with the last section instead of floating over the footer
+  const [lift, setLift] = useState(0);
 
   useEffect(() => setMounted(true), []);
+
+  // Lift the bar as the revealed footer rises past it. The footer-reveal
+  // wrapper sits at the end of the page; once its top edge climbs above the
+  // bar's resting line, push the group up by that overlap so the bar leaves
+  // with the last section and never sits on the footer.
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const group = groupRef.current;
+    if (!group) return;
+
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const footer = document.querySelector<HTMLElement>("[data-footer-reveal]");
+      if (!footer) return;
+      const footerTop = footer.getBoundingClientRect().top;
+      // the line the bar rests on (its top in the viewport)
+      const barTop = group.getBoundingClientRect().top + lift;
+      // positive once the footer has climbed above the bar
+      const overlap = barTop - footerTop;
+      setLift(Math.max(0, overlap));
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+    // `lift` is intentionally excluded: it is read inside measure only to
+    // recover the bar's unlifted top, and re-subscribing on every change
+    // would thrash the listeners.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   if (pathname !== "/") return null;
 
@@ -30,7 +74,11 @@ export default function BottomPrompt() {
   const chipVisible = mounted && !scrolledFar;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex flex-col items-center gap-4 px-4 sm:bottom-6 sm:px-6">
+    <div
+      ref={groupRef}
+      style={{ transform: lift ? `translateY(${-lift}px)` : undefined }}
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex flex-col items-center gap-4 px-4 will-change-transform sm:bottom-6 sm:px-6"
+    >
       {/* find-gift chip — plain opacity fade, keeps its size/position */}
       <button
         type="button"
