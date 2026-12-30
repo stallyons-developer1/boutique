@@ -28,7 +28,7 @@ export type HistoryEntry =
   | { id: string; at: number; kind: "prompt"; text: string }
   | { id: string; at: number; kind: "product"; text: string; item: ShopItem };
 export type Session = { id: string; startedAt: number; entries: HistoryEntry[] };
-export type Panel = "menu" | "history" | "wishlist" | "cart" | null;
+export type Panel = "menu" | "history" | "wishlist" | "cart" | "account" | null;
 
 /** a quiet gap this long starts a new history session */
 const SESSION_GAP = 30 * 60 * 1000;

@@ -8,6 +8,7 @@ import { Logo } from "@/components/shared/Logo";
 import { useScrolled } from "@/lib/useScrolled";
 import { useShop } from "@/lib/shopStore";
 import HeaderPanels, { CartPreview } from "@/components/shared/HeaderPanels";
+import LoginDrawer from "@/components/shared/LoginDrawer";
 
 const links = [
   { href: "/products", label: "Shop" },
@@ -95,6 +96,9 @@ export default function Navbar() {
                 {hasWish && <Dot />}
               </span>
             </IconBtn>
+            <IconBtn kind="account" label="Log in" active={panel === "account"} onClick={() => togglePanel("account")}>
+              <UserIcon />
+            </IconBtn>
             <IconBtn
               kind="cart"
               label="My Selection"
@@ -117,6 +121,7 @@ export default function Navbar() {
 
       <MenuPanel open={menuOpen} onClose={closeMenu} />
       <HeaderPanels />
+      <LoginDrawer />
       <CartPreview hover={cartHover} />
     </>
   );
@@ -131,7 +136,7 @@ function IconBtn({
   children,
   ...rest
 }: {
-  kind: "history" | "wishlist" | "cart";
+  kind: "history" | "wishlist" | "cart" | "account";
   label: string;
   active: boolean;
   className?: string;
@@ -376,6 +381,15 @@ function HeartIcon() {
   return (
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M12 20s-7-4.5-9.5-9A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9.5 5c-2.5 4.5-9.5 9-9.5 9Z" />
+    </svg>
+  );
+}
+
+function UserIcon() {
+  return (
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20.5c.8-3.6 3.9-5.8 7.5-5.8s6.7 2.2 7.5 5.8Z" strokeLinejoin="round" />
     </svg>
   );
 }
