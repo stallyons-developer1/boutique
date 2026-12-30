@@ -447,7 +447,13 @@ function WishlistPanel() {
           <PanelBtn primary href="/products" onClick={() => closePanel()}>
             Explore the collection
           </PanelBtn>
-        ) : undefined
+        ) : (
+          <div className="flex w-full justify-center md:justify-end">
+            <PanelBtn primary href="/wishlist" onClick={() => closePanel()}>
+              View wishlist
+            </PanelBtn>
+          </div>
+        )
       }
     >
       {wishlist.length === 0 ? (

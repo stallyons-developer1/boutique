@@ -15,8 +15,8 @@ export function lineAttrs(l: CartLine) {
   return b ? { colour: a, size: b } : { colour: undefined, size: a || "One Size" };
 }
 
-/** the catalogue entry behind a cart line (from its product link or id) */
-export function productForLine(l: CartLine) {
+/** the catalogue entry behind a cart line or saved piece (from its product link or id) */
+export function productForLine(l: { id: string; href?: string }) {
   const slug = l.href?.match(/^\/products\/([^/?#]+)/)?.[1] ?? (l.id.startsWith("p-") ? l.id.slice(2) : undefined);
   return slug ? getCatalogProduct(slug) : undefined;
 }

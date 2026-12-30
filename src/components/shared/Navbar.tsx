@@ -176,6 +176,7 @@ const CLIP_OPEN = "inset(0px round 8px)";
 
 const secondaryLinks = [
   { href: "/cart", label: "Your bag" },
+  { href: "/wishlist", label: "Your wishlist" },
   { href: "#", label: "Contact us" },
 ];
 
