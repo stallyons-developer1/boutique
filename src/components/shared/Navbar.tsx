@@ -48,6 +48,9 @@ export default function Navbar() {
   // compact = scrolled OR not on the home hero
   const compact = scrolled || !isHome;
 
+  // checkout has its own minimal header (logo only), like the reference
+  if (pathname === "/checkout") return null;
+
   return (
     <>
       <header className="pointer-events-none fixed bg-transparent text-white inset-x-0 top-0 z-50 transition-all duration-300">

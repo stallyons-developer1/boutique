@@ -16,6 +16,8 @@ import { installSnapAssist } from "@/lib/snapAssist";
 export default function SnapScroll({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  // checkout brings its own minimal header and footer
+  const isCheckout = pathname === "/checkout";
 
   // reset flags on route change (new page starts at the top)
   useEffect(() => {
@@ -54,8 +56,8 @@ export default function SnapScroll({ children }: { children: React.ReactNode }) 
 
   return (
     <>
-      <main className={isHome ? "" : "pt-16"}>{children}</main>
-      {isHome ? (
+      <main className={isHome || isCheckout ? "" : "pt-16"}>{children}</main>
+      {isCheckout ? null : isHome ? (
         <FooterReveal />
       ) : (
         <div className="snap-end">
