@@ -65,16 +65,12 @@ export default function Navbar() {
     <>
       <header
         className={cn(
-          "pointer-events-none fixed bg-transparent text-white inset-x-0 top-0 z-50 transition-all duration-300",
-          searchOpen && "md:bg-white md:text-[#262626]",
+          // the gradient spans the full width; the content stays within 1600px
+          "pointer-events-none fixed bg-transparent bg-[linear-gradient(#00000099,_#ffffff00)] text-white inset-x-0 top-0 z-50 transition-all duration-300",
+          searchOpen && "md:bg-white md:bg-none md:text-[#262626]",
         )}
       >
-        <div
-          className={cn(
-            "bg-[linear-gradient(#00000099,_#ffffff00)] items-start relative mx-auto flex max-w-[1600px] items-center justify-center p-6 transition-all duration-300 sm:p-12",
-            searchOpen && "md:bg-none",
-          )}
-        >
+        <div className="items-start relative mx-auto flex max-w-[1600px] items-center justify-center p-6 transition-all duration-300 sm:p-12">
           {/* left — menu */}
           <div className="pointer-events-auto absolute left-6 top-6 z-10 flex items-start gap-4 sm:left-12 sm:top-12">
             <button
