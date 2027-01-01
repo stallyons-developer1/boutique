@@ -9,6 +9,7 @@ import { useScrolled } from "@/lib/useScrolled";
 import { useShop } from "@/lib/shopStore";
 import HeaderPanels, { CartPreview } from "@/components/shared/HeaderPanels";
 import LoginDrawer from "@/components/shared/LoginDrawer";
+import SearchPanel, { SearchIcon } from "@/components/search/SearchPanel";
 
 const links = [
   { href: "/products", label: "Shop" },
@@ -28,6 +29,8 @@ export default function Navbar() {
   const togglePanel = useShop((s) => s.togglePanel);
   const closePanel = useShop((s) => s.closePanel);
   const menuOpen = panel === "menu";
+  // from md up the search drops under the header, which turns white meanwhile
+  const searchOpen = panel === "search";
   const closeMenu = useCallback(() => closePanel("menu"), [closePanel]);
   const hasWish = useShop((s) => s.wishlist.length > 0);
   const hasCart = useShop((s) => s.cart.length > 0);
@@ -54,8 +57,18 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="pointer-events-none fixed bg-transparent text-white inset-x-0 top-0 z-50 transition-all duration-300">
-        <div className="bg-[linear-gradient(#00000099,_#ffffff00)] items-start relative mx-auto flex max-w-[1600px] items-center justify-center p-6 transition-all duration-300 sm:p-12">
+      <header
+        className={cn(
+          "pointer-events-none fixed bg-transparent text-white inset-x-0 top-0 z-50 transition-all duration-300",
+          searchOpen && "md:bg-white md:text-[#262626]",
+        )}
+      >
+        <div
+          className={cn(
+            "bg-[linear-gradient(#00000099,_#ffffff00)] items-start relative mx-auto flex max-w-[1600px] items-center justify-center p-6 transition-all duration-300 sm:p-12",
+            searchOpen && "md:bg-none",
+          )}
+        >
           {/* left — menu */}
           <div className="pointer-events-auto absolute left-6 top-6 z-10 flex items-start gap-4 sm:left-12 sm:top-12">
             <button
@@ -70,6 +83,9 @@ export default function Navbar() {
             {/* phones: history sits next to the menu */}
             <IconBtn kind="history" label="My Journey" active={panel === "history"} className="md:hidden" onClick={() => togglePanel("history")}>
               <HistoryIcon />
+            </IconBtn>
+            <IconBtn kind="search" label="Search" active={searchOpen} className="md:hidden" onClick={() => togglePanel("search")}>
+              <SearchIcon />
             </IconBtn>
           </div>
 
@@ -87,6 +103,9 @@ export default function Navbar() {
 
           {/* right — icons */}
           <div className="pointer-events-auto absolute right-6 top-6 z-10 flex items-start gap-4 sm:right-12 sm:top-12 sm:gap-5">
+            <IconBtn kind="search" label="Search" active={searchOpen} className="hidden md:flex" onClick={() => togglePanel("search")}>
+              <SearchIcon />
+            </IconBtn>
             <IconBtn kind="history" label="My Journey" active={panel === "history"} className="hidden md:flex" onClick={() => togglePanel("history")}>
               <HistoryIcon />
             </IconBtn>
@@ -122,6 +141,7 @@ export default function Navbar() {
       <MenuPanel open={menuOpen} onClose={closeMenu} />
       <HeaderPanels />
       <LoginDrawer />
+      <SearchPanel />
       <CartPreview hover={cartHover} />
     </>
   );
@@ -136,7 +156,7 @@ function IconBtn({
   children,
   ...rest
 }: {
-  kind: "history" | "wishlist" | "cart" | "account";
+  kind: "history" | "wishlist" | "cart" | "account" | "search";
   label: string;
   active: boolean;
   className?: string;
