@@ -49,8 +49,9 @@ export default function LoginPage() {
 
   return (
     // both halves start at the very top, behind the fixed header (cancelling
-    // its spacer and the page's top padding); the form half pads itself clear
-    <main className="-mt-32 bg-white text-[#262626] lg:flex lg:min-h-[818px] lg:items-stretch">
+    // its spacer and the page's top padding); the form half pads itself clear.
+    // Together they fill the screen: the picture takes whatever height is left
+    <main className="-mt-32 flex min-h-svh flex-col bg-white text-[#262626] lg:min-h-[max(100svh,818px)] lg:flex-row lg:items-stretch">
       {/* ---------- form half ---------- */}
       <section className="flex items-center justify-center pb-4 pt-40 lg:w-1/2 lg:pb-8 lg:pt-32">
         <div ref={viewRef} className="w-full">
@@ -69,7 +70,7 @@ export default function LoginPage() {
       </section>
 
       {/* ---------- picture half ---------- */}
-      <section className="relative flex h-[264px] items-center justify-center overflow-hidden bg-[#2c2a27] px-4 sm:h-[340px] lg:h-auto lg:w-1/2">
+      <section className="relative flex min-h-[264px] flex-1 items-center justify-center overflow-hidden bg-[#2c2a27] px-4 sm:min-h-[340px] lg:w-1/2 lg:flex-none">
         <Image src="/hero/04.jpeg" alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[50%_25%]" />
         <div className="absolute inset-0 bg-black/30" aria-hidden />
         <div className="relative z-[2] w-full max-w-[422px] py-8 text-center text-white">
