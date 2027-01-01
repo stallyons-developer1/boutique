@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/shared/Logo";
 import { useScrolled } from "@/lib/useScrolled";
 import { useShop } from "@/lib/shopStore";
+import { rehydrateAccount, useAccount } from "@/lib/accountStore";
 import HeaderPanels, { CartPreview } from "@/components/shared/HeaderPanels";
 import LoginDrawer from "@/components/shared/LoginDrawer";
 import SearchPanel, { SearchIcon } from "@/components/search/SearchPanel";
@@ -28,6 +29,11 @@ export default function Navbar() {
   const panel = useShop((s) => s.panel);
   const togglePanel = useShop((s) => s.togglePanel);
   const closePanel = useShop((s) => s.closePanel);
+
+  // signed in → the person icon opens /account, otherwise the log in drawer
+  const router = useRouter();
+  const signedIn = useAccount((s) => s.signedIn);
+  useEffect(rehydrateAccount, []);
   const menuOpen = panel === "menu";
   // from md up the search drops under the header, which turns white meanwhile
   const searchOpen = panel === "search";
@@ -115,7 +121,16 @@ export default function Navbar() {
                 {hasWish && <Dot />}
               </span>
             </IconBtn>
-            <IconBtn kind="account" label="Log in" active={panel === "account"} onClick={() => togglePanel("account")}>
+            <IconBtn
+              kind="account"
+              label={signedIn ? "My account" : "Log in"}
+              active={panel === "account"}
+              onClick={() => {
+                if (!signedIn) return togglePanel("account");
+                closePanel();
+                router.push("/account");
+              }}
+            >
               <UserIcon />
             </IconBtn>
             <IconBtn

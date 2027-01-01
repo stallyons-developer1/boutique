@@ -1,9 +1,23 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useShop } from "@/lib/shopStore";
-import { CONTACT, CONTACT_HOURS } from "@/lib/contact";
+import { useAccount } from "@/lib/accountStore";
+import {
+  Consent,
+  Field,
+  HelpBlock,
+  NATIONALITIES,
+  PasswordInput,
+  PrimaryBtn,
+  Select,
+  TITLES,
+  emailError,
+  inputCls,
+  type Choice,
+} from "./ui";
 
 /**
  * /register — two-step sign-up modelled on the reference.
@@ -18,24 +32,10 @@ import { CONTACT, CONTACT_HOURS } from "@/lib/contact";
  * on phones) and "May we help you?" with the client-service links.
  *
  * Fields are checked on submit, then on every change (as on the reference and
- * in the log in drawer). There is no account backend yet, so a complete form
- * says so instead of pretending to create the account.
+ * in the log in drawer). A complete form opens the (browser-only) account and
+ * goes to /account.
  */
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const NOT_YET = "Online accounts are coming soon. Until then you can shop and check out as a guest.";
-const TITLES = ["Ms.", "Mrs.", "Miss", "Mr.", "Mx.", "Prefer not to say"];
-const NATIONALITIES = [
-  "Pakistan",
-  "United Arab Emirates",
-  "Saudi Arabia",
-  "Qatar",
-  "United Kingdom",
-  "United States",
-  "Canada",
-  "Australia",
-  "Other",
-];
 const ADVANTAGES = [
   "Hear first about new arrivals, private previews and gift ideas.",
   "Follow your orders and returns in one place.",
@@ -50,15 +50,10 @@ type Details = {
   first: string;
   last: string;
   nationality: string;
-  news: "" | "yes" | "no";
-  tailor: "" | "yes" | "no";
+  news: Choice;
+  tailor: Choice;
 };
 const EMPTY: Details = { password: "", title: "", first: "", last: "", nationality: "", news: "", tailor: "" };
-
-function emailError(v: string) {
-  if (!v.trim()) return "Please enter your e-mail address.";
-  if (!EMAIL_RE.test(v.trim())) return "Please enter a valid e-mail address.";
-}
 
 function passwordRules(pw: string, email: string) {
   return [
@@ -76,8 +71,9 @@ export default function Register() {
   const [tried1, setTried1] = useState(false);
   const [d, setD] = useState<Details>(EMPTY);
   const [tried2, setTried2] = useState(false);
-  const [notice, setNotice] = useState("");
   const openPanel = useShop((s) => s.openPanel);
+  const register = useAccount((s) => s.register);
+  const router = useRouter();
 
   const stepRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
@@ -138,13 +134,21 @@ export default function Register() {
       d.news &&
       d.tailor;
     if (!ok) {
-      setNotice("");
       // focus the first field with a problem (after the error renders)
       const form = e.currentTarget;
       requestAnimationFrame(() => form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
       return;
     }
-    setNotice(NOT_YET);
+    register({
+      email: email.trim(),
+      title: d.title,
+      first: d.first.trim(),
+      last: d.last.trim(),
+      nationality: d.nationality,
+      news: d.news,
+      tailor: d.tailor,
+    });
+    router.push("/account");
   };
 
   const set = <K extends keyof Details>(k: K, v: Details[K]) => setD((x) => ({ ...x, [k]: v }));
@@ -198,7 +202,7 @@ export default function Register() {
                     )}
                   </Field>
                   <div className="mt-[6px] flex flex-col items-stretch gap-6 sm:items-end">
-                    <PrimaryBtn type="submit">Continue</PrimaryBtn>
+                    <PrimaryBtn type="submit" className="sm:min-w-[176px]">Continue</PrimaryBtn>
                     <p className="text-center text-[13px] tracking-[0.5px] text-[#6f6f6f] sm:text-right">
                       Already registered?{" "}
                       <button
@@ -318,13 +322,8 @@ export default function Register() {
                     />
                   </fieldset>
 
-                  {notice && (
-                    <p role="status" className="mb-4 border border-[#e5e5e5]! bg-white px-4 py-3 text-[13px] leading-5 tracking-[0.4px]">
-                      {notice}
-                    </p>
-                  )}
                   <div className="mt-6 flex flex-col sm:items-end">
-                    <PrimaryBtn type="submit">Create account</PrimaryBtn>
+                    <PrimaryBtn type="submit" className="sm:min-w-[176px]">Create account</PrimaryBtn>
                   </div>
                 </form>
               )}
@@ -336,14 +335,7 @@ export default function Register() {
         <aside className="bg-[#f3f3f3] px-4 pb-12 pt-6 sm:px-8 lg:w-[41.67%] lg:pb-[91px] lg:pl-[83px] lg:pr-[88px] lg:pt-[68px]">
           <div className="mx-auto max-w-[492px] lg:mx-0 lg:max-w-[340px]">
             <Advantages />
-            <h2 className="mb-6 mt-12 text-[16px] font-normal uppercase leading-[18px] tracking-[4px]">May we help you?</h2>
-            <p className="mb-5 text-[16px] font-light leading-[25px] tracking-[0.6px]">
-              Contact our client service and we will be happy to help you.
-              <br />
-              <br />
-              {CONTACT_HOURS}
-            </p>
-            <ContactLinks />
+            <HelpBlock className="mt-12" />
           </div>
         </aside>
       </div>
@@ -401,205 +393,5 @@ function Advantages() {
         </ul>
       </div>
     </div>
-  );
-}
-
-function ContactLinks() {
-  const links = [
-    { label: "WhatsApp", href: CONTACT.whatsapp ? `https://wa.me/${CONTACT.whatsapp}` : undefined, icon: "M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20Z" },
-    { label: "Call us", href: CONTACT.phone ? `tel:${CONTACT.phone}` : undefined, icon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" },
-    { label: "Contact us by e-mail", href: CONTACT.email ? `mailto:${CONTACT.email}` : undefined, icon: "M3 6h18v12H3zM3.5 6.5l8.5 6.5 8.5-6.5" },
-  ];
-  return (
-    <ul>
-      {links.map((l) => (
-        <li key={l.label}>
-          <a
-            href={l.href}
-            target={l.href?.startsWith("http") ? "_blank" : undefined}
-            rel="noreferrer"
-            className="mb-[10px] flex items-center gap-2"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
-              <path d={l.icon} />
-            </svg>
-            <span className="text-[14px] font-light leading-[17px] tracking-[0.6px] underline underline-offset-2">{l.label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/* ---------- form pieces ---------- */
-
-const inputCls =
-  "h-[54px] w-full rounded-none border border-[#262626]! bg-white px-3 py-[14px] text-[16px] font-normal leading-6 tracking-[0.6px] text-[#262626] outline-none transition-colors duration-200 aria-invalid:border-[#922222]!";
-
-type FieldProps = { id: string; required: true; "aria-required": true; "aria-invalid"?: true; "aria-describedby"?: string };
-
-/**
- * Label (14px, 12px inset) + control + error under it. The control gets its
- * id / aria wiring through the render prop; the error sits in the 29px gap below.
- */
-function Field({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: (p: FieldProps) => ReactNode;
-}) {
-  const id = useId();
-  return (
-    <div className="relative pb-[29px]">
-      <label htmlFor={id} className="block pb-1 pl-3 text-[14px] font-normal leading-[21px] tracking-[1px]">
-        {label} <span aria-hidden>*</span>
-      </label>
-      {children({
-        id,
-        required: true,
-        "aria-required": true,
-        "aria-invalid": error ? true : undefined,
-        "aria-describedby": error ? `${id}-err` : undefined,
-      })}
-      {error && (
-        <p id={`${id}-err`} role="alert" className="absolute bottom-[9px] left-0 pl-3 text-[12px] leading-[14px] tracking-[0.5px] text-[#922222]">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function PasswordInput({ value, onChange, ...p }: FieldProps & { value: string; onChange: (v: string) => void }) {
-  const [show, setShow] = useState(false);
-  return (
-    <div className="relative">
-      <input
-        {...p}
-        type={show ? "text" : "password"}
-        name="new-password"
-        autoComplete="new-password"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(inputCls, "pr-12")}
-      />
-      <button
-        type="button"
-        onClick={() => setShow(!show)}
-        aria-label={show ? "Hide password" : "Show password"}
-        aria-pressed={show}
-        className="absolute right-0 top-0 grid h-[54px] w-12 place-items-center"
-      >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>
-          <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z" strokeLinejoin="round" />
-          <circle cx="12" cy="12" r="3.2" />
-          {show && <path d="M4 20L20 4" strokeLinecap="round" />}
-        </svg>
-      </button>
-    </div>
-  );
-}
-
-function Select({
-  value,
-  onChange,
-  options,
-  ...p
-}: FieldProps & { value: string; onChange: (v: string) => void; options: string[] }) {
-  return (
-    <div className="relative">
-      <select
-        {...p}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(inputCls, "cursor-pointer appearance-none pr-10", !value && "text-[#262626]/80")}
-      >
-        <option value="" disabled>
-          Select…
-        </option>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-      <svg
-        aria-hidden
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#262626]"
-        fill="currentColor"
-      >
-        <path d="M3 7h18l-9 11z" />
-      </svg>
-    </div>
-  );
-}
-
-function Consent({
-  name,
-  value,
-  onChange,
-  text,
-  error,
-}: {
-  name: string;
-  value: "" | "yes" | "no";
-  onChange: (v: "yes" | "no") => void;
-  text: string;
-  error?: string;
-}) {
-  const id = useId();
-  return (
-    <div className="mb-6" role="radiogroup" aria-labelledby={`${id}-text`} aria-invalid={error ? true : undefined}>
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
-        {(["yes", "no"] as const).map((v) => (
-          <label key={v} className="relative flex cursor-pointer items-center gap-2 text-[14px] uppercase leading-[22px] tracking-[1px]">
-            <input
-              type="radio"
-              name={name}
-              value={v}
-              checked={value === v}
-              onChange={() => onChange(v)}
-              className="peer sr-only"
-              aria-invalid={error ? true : undefined}
-            />
-            <span
-              aria-hidden
-              className={cn(
-                "grid size-5 place-items-center rounded-full border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#262626]/30",
-                error ? "border-[#922222]!" : "border-[#262626]!",
-              )}
-            >
-              <span className={cn("size-2.5 rounded-full bg-[#262626] transition-transform duration-200", value === v ? "scale-100" : "scale-0")} />
-            </span>
-            {v === "yes" ? "I agree" : "I do not agree"}
-          </label>
-        ))}
-      </div>
-      <p id={`${id}-text`} className="mt-4 text-[12px] font-light leading-[15px] tracking-[1.2px]">
-        {text}
-      </p>
-      {error && (
-        <p role="alert" className="mt-2 text-[12px] leading-[14px] tracking-[0.5px] text-[#922222]">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function PrimaryBtn({ children, type = "button" }: { children: ReactNode; type?: "button" | "submit" }) {
-  return (
-    <button
-      type={type}
-      className="h-12 border border-[#262626]! bg-[#262626] px-[33px] text-[16px] font-light uppercase leading-6 tracking-[4px] text-white transition-colors duration-150 ease-in-out hover:bg-white hover:text-[#262626] sm:min-w-[176px]"
-    >
-      {children}
-    </button>
   );
 }

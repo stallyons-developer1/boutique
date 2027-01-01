@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useShop } from "@/lib/shopStore";
+import { useAccount } from "@/lib/accountStore";
 
 /**
  * Log in drawer, opened from the person icon in the header (it shares the
@@ -19,9 +20,9 @@ import { useShop } from "@/lib/shopStore";
  * Two views share the panel: Log in and Forgotten password; REGISTER goes to
  * the /register page. Fields are checked on submit only, then again on every change (the
  * reference's behaviour): empty → "Please enter…", bad e-mail → "Please enter
- * a valid…"; the input border and message turn #922222. There is no account
- * backend yet, so a form that passes the checks says so instead of pretending
- * to sign in. Closing the drawer resets it to Log in.
+ * a valid…"; the input border and message turn #922222. A valid log in opens
+ * the (browser-only) account and goes to /account; "forgotten password" says
+ * e-mail resets aren't available yet. Closing the drawer resets it to Log in.
  */
 
 const ENTER = { duration: 520, easing: "cubic-bezier(0.25, 0.25, 0.15, 1)", fill: "both" as const };
@@ -29,7 +30,7 @@ const FADE_IN = { duration: 210, easing: "cubic-bezier(0, 0.35, 0.35, 1)", fill:
 const LEAVE = { duration: 120, easing: "cubic-bezier(0.55, 0, 0.25, 0.6)", fill: "both" as const };
 const FADE_OUT = { duration: 120, easing: "ease-in", fill: "both" as const };
 
-const NOT_YET = "Online accounts are coming soon. Until then you can shop and check out as a guest.";
+const NOT_YET = "Password reset by e-mail will be available once online accounts launch.";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 type View = "login" | "forgot";
@@ -103,6 +104,7 @@ export default function LoginDrawer() {
 
 function AccountViews({ onClose }: { onClose: () => void }) {
   const router = useRouter();
+  const signIn = useAccount((s) => s.signIn);
   const [view, setView] = useState<View>("login");
   const title = view === "login" ? "Log in" : "Modify password";
 
@@ -130,7 +132,17 @@ function AccountViews({ onClose }: { onClose: () => void }) {
       </header>
 
       {/* keyed so each view starts with empty fields */}
-      {view === "login" && <LoginForm key="login" onForgot={() => setView("forgot")} />}
+      {view === "login" && (
+        <LoginForm
+          key="login"
+          onForgot={() => setView("forgot")}
+          onValid={(email) => {
+            signIn(email);
+            onClose();
+            router.push("/account");
+          }}
+        />
+      )}
       {view === "forgot" && <ForgotForm key="forgot" />}
 
       <section className="flex flex-col gap-2 pt-14">
@@ -159,7 +171,11 @@ type Errors<K extends string> = Partial<Record<K, string>>;
  * Submit-first validation: nothing is flagged until the first submit, then the
  * messages follow every keystroke.
  */
-function useChecked<K extends string>(values: Record<K, string>, rules: (v: Record<K, string>) => Errors<K>) {
+function useChecked<K extends string>(
+  values: Record<K, string>,
+  rules: (v: Record<K, string>) => Errors<K>,
+  onValid?: () => void,
+) {
   const [submitted, setSubmitted] = useState(false);
   const [notice, setNotice] = useState("");
   const errors: Errors<K> = submitted ? rules(values) : {};
@@ -173,7 +189,8 @@ function useChecked<K extends string>(values: Record<K, string>, rules: (v: Reco
       e.currentTarget.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
       return;
     }
-    setNotice(NOT_YET);
+    if (onValid) onValid();
+    else setNotice(NOT_YET);
   };
   return { errors, notice, submit };
 }
@@ -183,15 +200,19 @@ function emailError(v: string) {
   if (!EMAIL_RE.test(v.trim())) return "Please enter a valid e-mail address.";
 }
 
-function LoginForm({ onForgot }: { onForgot: () => void }) {
+function LoginForm({ onForgot, onValid }: { onForgot: () => void; onValid: (email: string) => void }) {
   const [v, setV] = useState({ email: "", password: "" });
-  const { errors, notice, submit } = useChecked(v, (x) => {
-    const e: Errors<"email" | "password"> = {};
-    const em = emailError(x.email);
-    if (em) e.email = em;
-    if (!x.password) e.password = "Please enter your password.";
-    return e;
-  });
+  const { errors, notice, submit } = useChecked(
+    v,
+    (x) => {
+      const e: Errors<"email" | "password"> = {};
+      const em = emailError(x.email);
+      if (em) e.email = em;
+      if (!x.password) e.password = "Please enter your password.";
+      return e;
+    },
+    () => onValid(v.email.trim()),
+  );
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-2 border-b border-[#e5e5e5]! pb-14">
       <Field

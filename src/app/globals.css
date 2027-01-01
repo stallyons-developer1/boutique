@@ -205,3 +205,15 @@ html[data-snap="on"] {
   scrollbar-width: thin;
   scrollbar-color: #c4c4c4 transparent;
 }
+
+/* account banner title, replayed when the section changes */
+@keyframes acct-title {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
