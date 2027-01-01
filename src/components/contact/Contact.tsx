@@ -1,16 +1,15 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { CONTACT, CONTACT_HOURS } from "@/lib/contact";
+import PageBanner from "@/components/shared/PageBanner";
 import { Chevron, Field, LANGUAGES, Select, Status, TITLES, emailError, inputCls } from "@/components/account/ui";
 
 /**
  * /contact — modelled on the reference "Contact Us" page.
  *
- * A picture banner (title + breadcrumb) runs up behind the header; below it,
+ * A picture banner (title + breadcrumb, see PageBanner); below it,
  * on #fafafa, "MAY WE HELP YOU?" and two columns: "Write us your request" (a
  * form whose follow-up questions depend on the type of request) and, beside
  * it, WhatsApp and Telephone support. On phones everything stacks and the
@@ -61,22 +60,8 @@ export default function Contact() {
   const [formOpen, setFormOpen] = useState(true);
 
   return (
-    // the banner runs up behind the fixed header (cancelling its spacer and
-    // the page's top padding), as on the account pages
-    <div className="-mt-32 bg-[#fafafa] text-[#262626]">
-      <header className="relative h-[250px] overflow-hidden bg-[#2c2a27] sm:h-[300px] lg:h-[335px]">
-        <Image src="/hero/04.jpeg" alt="" fill priority sizes="100vw" className="object-cover object-[50%_30%]" />
-        <div className="absolute inset-0 bg-black/40" aria-hidden />
-        <nav aria-label="Breadcrumb" className="absolute left-4 top-[104px] hidden text-[14px] tracking-[0.6px] text-white sm:left-8 sm:top-36 lg:block">
-          <Link href="/" className="hover:underline">
-            Home
-          </Link>{" "}
-          / <span aria-current="page">Contact Us</span>
-        </nav>
-        <div className="absolute inset-x-4 bottom-0 top-[88px] flex items-center justify-center sm:top-28 lg:top-32">
-          <h1 className="text-[36px] font-light leading-[43px] tracking-[1.5px] text-white">Contact Us</h1>
-        </div>
-      </header>
+    <div className="bg-[#fafafa] text-[#262626]">
+      <PageBanner title="Contact Us" image="/hero/04.jpeg" />
 
       <div className="mx-auto max-w-[970px] px-4 pb-16 pt-8 sm:px-8 lg:px-0 lg:pb-[90px] lg:pt-14">
         <div className="mx-auto max-w-[720px] text-center">
