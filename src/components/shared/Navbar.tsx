@@ -17,7 +17,7 @@ const links = [
   { href: "/products", label: "New In" },
   { href: "#", label: "Collections" },
   { href: "#", label: "About" },
-  { href: "#", label: "Contact" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function Navbar() {
@@ -213,7 +213,7 @@ const CLIP_OPEN = "inset(0px round 8px)";
 const secondaryLinks = [
   { href: "/cart", label: "Your bag" },
   { href: "/wishlist", label: "Your wishlist" },
-  { href: "#", label: "Contact us" },
+  { href: "/contact", label: "Contact us" },
 ];
 
 const legalLinks = [
