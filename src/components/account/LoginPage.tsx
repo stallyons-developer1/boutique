@@ -1,17 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAccount } from "@/lib/accountStore";
-import { Field, HelpBlock, PasswordInput, PrimaryBtn, Status, emailError, inputCls, primaryCls, tertiarySmCls } from "./ui";
+import { Field, PasswordInput, PrimaryBtn, Status, emailError, inputCls } from "./ui";
 
 /**
- * /login — where the account pages send you when nobody is signed in. Same
- * two-column frame as /register: the log in form (or "forgotten password") on
- * #fafafa, and "New client?" + client service on #f3f3f3. Signing in opens
- * /account.
+ * /login — where the account pages send you when nobody is signed in.
+ * Modelled on the reference: two halves. Left, on white, a centred "Log in"
+ * (54px extra-light; a small spaced "LOG IN" on phones) over a narrow form:
+ * e-mail, password with an eye, "Forgotten password?", LOGIN. Right, a picture
+ * with "Create an account", a line of copy and a white REGISTER button; on
+ * phones the picture becomes a band under the form with only the button.
+ * "Forgotten password?" swaps the form for the e-mail-a-link form in place.
+ * Signing in opens /account.
  */
 export default function LoginPage() {
   const router = useRouter();
@@ -43,50 +48,60 @@ export default function LoginPage() {
   }, [view]);
 
   return (
-    <main className="bg-white text-[#262626]">
-      <div className="lg:flex">
-        <section className="bg-[#fafafa] px-4 pb-12 pt-[38px] sm:px-8 lg:w-[58.33%] lg:px-[100px] lg:pb-[95px] lg:pt-[72px]">
-          <div ref={viewRef} className="mx-auto max-w-[492px] lg:mx-0">
-            {view === "login" ? (
-              <LoginForm
-                onForgot={() => setView("forgot")}
-                onValid={(email) => {
-                  signIn(email);
-                  router.push("/account");
-                }}
-              />
-            ) : (
-              <ForgotForm onBack={() => setView("login")} />
-            )}
-          </div>
-        </section>
+    <main className="bg-white text-[#262626] lg:flex lg:min-h-[690px] lg:items-stretch">
+      {/* ---------- form half ---------- */}
+      <section className="flex items-center justify-center pb-4 pt-8 lg:w-1/2 lg:py-8">
+        <div ref={viewRef} className="w-full">
+          {view === "login" ? (
+            <LoginForm
+              onForgot={() => setView("forgot")}
+              onValid={(email) => {
+                signIn(email);
+                router.push("/account");
+              }}
+            />
+          ) : (
+            <ForgotForm onBack={() => setView("login")} />
+          )}
+        </div>
+      </section>
 
-        <aside className="bg-[#f3f3f3] px-4 pb-12 pt-10 sm:px-8 lg:w-[41.67%] lg:pb-[91px] lg:pl-[83px] lg:pr-[88px] lg:pt-[72px]">
-          <div className="mx-auto max-w-[492px] lg:mx-0 lg:max-w-[340px]">
-            <h2 className="mb-4 text-[16px] font-normal uppercase leading-[18.5px] tracking-[4px]">New client?</h2>
-            <p className="mb-8 text-[16px] font-light leading-[25px] tracking-[0.6px]">
-              Create an account to keep your wishlist on every device, follow your orders and check out faster.
+      {/* ---------- picture half ---------- */}
+      <section className="relative flex h-[264px] items-center justify-center overflow-hidden bg-[#2c2a27] px-4 sm:h-[340px] lg:h-auto lg:w-1/2">
+        <Image src="/hero/04.jpeg" alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[50%_25%]" />
+        <div className="absolute inset-0 bg-black/30" aria-hidden />
+        <div className="relative z-[2] w-full max-w-[422px] py-8 text-center text-white">
+          <div className="hidden lg:block">
+            <h2 className="text-[54px] font-extralight leading-[81px] tracking-[2px]">Create an account</h2>
+            <p className="my-[82px] text-[20px] font-light leading-8 tracking-[0.8px]">
+              Save your favourite pieces, follow every order and enjoy services made around you.
             </p>
-            <Link href="/register" className={cn(primaryCls, "w-full")}>
-              Register
-            </Link>
-            <div className="my-12 h-px bg-[#e0e0e0]" aria-hidden />
-            <HelpBlock />
           </div>
-        </aside>
-      </div>
+          <Link
+            href="/register"
+            className="flex h-[54px] w-full items-center justify-center bg-white px-[30px] text-[16px] font-light uppercase leading-6 tracking-[4px] text-[#262626] transition-colors duration-150 ease-in hover:bg-[#262626] hover:text-white"
+          >
+            Register
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }
 
-function Heading({ kicker, title }: { kicker: string; title: string }) {
+/** the narrow, centred column both forms sit in (295px at desktop widths) */
+const column = "mx-auto px-4 lg:max-w-[calc(295px+2*16px)] xl:max-w-[331px]";
+
+function Title({ children }: { children: string }) {
   return (
-    <>
-      <p className="border-b border-[#e5e5e5]! pb-[18px] text-[12px] uppercase leading-[14px] tracking-[3px]">{kicker}</p>
-      <h1 className="mb-10 mt-12 text-[30px] font-light leading-9 sm:text-[36px] sm:leading-[42px]">{title}</h1>
-    </>
+    <h1 className="text-center text-[16px] font-normal uppercase leading-[18.5px] tracking-[4px] lg:text-[54px] lg:font-extralight lg:normal-case lg:leading-[54px] lg:tracking-[1.2px]">
+      {children}
+    </h1>
   );
 }
+
+const smallLink =
+  "border-b border-[#262626]! text-[12px] font-normal leading-[14px] tracking-[0.86px] text-[#262626] transition-opacity duration-150 hover:opacity-60";
 
 function LoginForm({ onForgot, onValid }: { onForgot: () => void; onValid: (email: string) => void }) {
   const [email, setEmail] = useState("");
@@ -107,27 +122,27 @@ function LoginForm({ onForgot, onValid }: { onForgot: () => void; onValid: (emai
   };
 
   return (
-    <form noValidate onSubmit={submit}>
-      <Heading kicker="Already registered?" title="Log in to your account" />
-      <Field label="E-mail" error={eErr}>
-        {(p) => (
-          <input {...p} type="email" name="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
-        )}
-      </Field>
-      <Field label="Password" error={pErr}>
-        {(p) => <PasswordInput {...p} autoComplete="current-password" value={password} onChange={setPassword} />}
-      </Field>
-      <div className="-mt-3 mb-8">
-        <button type="button" onClick={onForgot} className={tertiarySmCls}>
-          forgotten password?
-        </button>
-      </div>
-      <div className="flex flex-col sm:items-end">
-        <PrimaryBtn type="submit" className="sm:min-w-[176px]">
-          Log in
+    <>
+      <Title>Log in</Title>
+      <form noValidate onSubmit={submit} className={cn(column, "mt-4 lg:mt-[58px]")}>
+        <Field label="Enter e-mail" error={eErr}>
+          {(p) => (
+            <input {...p} type="email" name="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
+          )}
+        </Field>
+        <Field label="Enter your password" error={pErr}>
+          {(p) => <PasswordInput {...p} autoComplete="current-password" value={password} onChange={setPassword} />}
+        </Field>
+        <div className="mb-[26px]">
+          <button type="button" onClick={onForgot} className={smallLink}>
+            Forgotten password?
+          </button>
+        </div>
+        <PrimaryBtn type="submit" className="h-[54px] w-full">
+          Login
         </PrimaryBtn>
-      </div>
-    </form>
+      </form>
+    </>
   );
 }
 
@@ -148,43 +163,39 @@ function ForgotForm({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <form noValidate onSubmit={submit}>
-      <div className="flex items-end justify-between gap-4 border-b border-[#e5e5e5]! pb-[18px]">
-        <p className="text-[12px] uppercase leading-[14px] tracking-[3px]">Forgotten password</p>
-        <button type="button" onClick={onBack} className="flex items-center gap-1 text-[12px] lowercase leading-[14px] tracking-[1.5px] hover:opacity-60">
-          go back
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </button>
-      </div>
-      <h1 className="mb-6 mt-12 text-[30px] font-light leading-9 sm:text-[36px] sm:leading-[42px]">Choose a new password</h1>
-      <p className="mb-10 text-[16px] font-light leading-[25px] tracking-[0.6px]">
-        Type the e-mail you registered with and we will send you a link to set a new password.
-      </p>
-      <Field label="E-mail" error={err}>
-        {(p) => (
-          <input
-            {...p}
-            type="email"
-            name="email"
-            autoComplete="email"
-            inputMode="email"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              setStatus("");
-            }}
-            className={inputCls}
-          />
-        )}
-      </Field>
-      <Status text={status} />
-      <div className="flex flex-col sm:items-end">
-        <PrimaryBtn type="submit" className="sm:min-w-[176px]">
+    <>
+      <Title>New password</Title>
+      <form noValidate onSubmit={submit} className={cn(column, "mt-4 lg:mt-[58px]")}>
+        <p className="mb-8 text-[16px] font-light leading-6 tracking-[0.6px]">
+          Type the e-mail you registered with and we will send you a link to set a new password.
+        </p>
+        <Field label="Enter e-mail" error={err}>
+          {(p) => (
+            <input
+              {...p}
+              type="email"
+              name="email"
+              autoComplete="email"
+              inputMode="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setStatus("");
+              }}
+              className={inputCls}
+            />
+          )}
+        </Field>
+        <Status text={status} />
+        <PrimaryBtn type="submit" className="h-[54px] w-full">
           Send link
         </PrimaryBtn>
-      </div>
-    </form>
+        <div className="mt-6 text-center">
+          <button type="button" onClick={onBack} className={smallLink}>
+            Back to log in
+          </button>
+        </div>
+      </form>
+    </>
   );
 }
