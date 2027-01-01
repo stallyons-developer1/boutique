@@ -48,9 +48,11 @@ export default function LoginPage() {
   }, [view]);
 
   return (
-    <main className="bg-white text-[#262626] lg:flex lg:min-h-[690px] lg:items-stretch">
+    // both halves start at the very top, behind the fixed header (cancelling
+    // its spacer and the page's top padding); the form half pads itself clear
+    <main className="-mt-32 bg-white text-[#262626] lg:flex lg:min-h-[818px] lg:items-stretch">
       {/* ---------- form half ---------- */}
-      <section className="flex items-center justify-center pb-4 pt-8 lg:w-1/2 lg:py-8">
+      <section className="flex items-center justify-center pb-4 pt-40 lg:w-1/2 lg:pb-8 lg:pt-32">
         <div ref={viewRef} className="w-full">
           {view === "login" ? (
             <LoginForm
