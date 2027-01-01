@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useShop } from "@/lib/shopStore";
 
@@ -15,8 +16,8 @@ import { useShop } from "@/lib/shopStore";
  * fades in over ~210ms; leaving is a quick ~120ms accelerate. Esc, the ✕ or a
  * click on the overlay closes it, and the page behind can't scroll.
  *
- * Three views share the panel: Log in, Forgotten password and Create an
- * account. Fields are checked on submit only, then again on every change (the
+ * Two views share the panel: Log in and Forgotten password; REGISTER goes to
+ * the /register page. Fields are checked on submit only, then again on every change (the
  * reference's behaviour): empty → "Please enter…", bad e-mail → "Please enter
  * a valid…"; the input border and message turn #922222. There is no account
  * backend yet, so a form that passes the checks says so instead of pretending
@@ -31,7 +32,7 @@ const FADE_OUT = { duration: 120, easing: "ease-in", fill: "both" as const };
 const NOT_YET = "Online accounts are coming soon. Until then you can shop and check out as a guest.";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-type View = "login" | "forgot" | "register";
+type View = "login" | "forgot";
 
 export default function LoginDrawer() {
   const open = useShop((s) => s.panel === "account");
@@ -101,8 +102,9 @@ export default function LoginDrawer() {
 /* ------------------------------------------------------------------ */
 
 function AccountViews({ onClose }: { onClose: () => void }) {
+  const router = useRouter();
   const [view, setView] = useState<View>("login");
-  const title = view === "login" ? "Log in" : view === "forgot" ? "Modify password" : "Create an account";
+  const title = view === "login" ? "Log in" : "Modify password";
 
   return (
     <>
@@ -130,32 +132,26 @@ function AccountViews({ onClose }: { onClose: () => void }) {
       {/* keyed so each view starts with empty fields */}
       {view === "login" && <LoginForm key="login" onForgot={() => setView("forgot")} />}
       {view === "forgot" && <ForgotForm key="forgot" />}
-      {view === "register" && <RegisterForm key="register" />}
 
       <section className="flex flex-col gap-2 pt-14">
-        {view === "register" ? (
-          <>
-            <p className="text-[16px] font-normal uppercase leading-5 tracking-[4px]">Already a client?</p>
-            <p className="pb-8 pt-4 text-[16px] font-light leading-5 tracking-[0.6px]">
-              Log in to find your saved pieces and your orders in one place.
-            </p>
-            <PrimaryBtn onClick={() => setView("login")}>Log in</PrimaryBtn>
-          </>
-        ) : (
-          <>
-            <p className="text-[16px] font-normal uppercase leading-5 tracking-[4px]">Create an account</p>
-            <p className="pb-8 pt-4 text-[16px] font-light leading-5 tracking-[0.6px]">
-              Keep your wishlist on every device, follow your orders and check out faster.
-            </p>
-            <PrimaryBtn onClick={() => setView("register")}>Register</PrimaryBtn>
-          </>
-        )}
+        <p className="text-[16px] font-normal uppercase leading-5 tracking-[4px]">Create an account</p>
+        <p className="pb-8 pt-4 text-[16px] font-light leading-5 tracking-[0.6px]">
+          Keep your wishlist on every device, follow your orders and check out faster.
+        </p>
+        <PrimaryBtn
+          onClick={() => {
+            onClose();
+            router.push("/register");
+          }}
+        >
+          Register
+        </PrimaryBtn>
       </section>
     </>
   );
 }
 
-/* ---------- the three forms ---------- */
+/* ---------- the forms ---------- */
 
 type Errors<K extends string> = Partial<Record<K, string>>;
 
@@ -254,52 +250,6 @@ function ForgotForm() {
       <PrimaryBtn type="submit" className="self-end md:w-1/2">
         Confirm
       </PrimaryBtn>
-    </form>
-  );
-}
-
-function RegisterForm() {
-  const [v, setV] = useState({ name: "", email: "", password: "" });
-  const { errors, notice, submit } = useChecked(v, (x) => {
-    const e: Errors<"name" | "email" | "password"> = {};
-    if (!x.name.trim()) e.name = "Please enter your name.";
-    const em = emailError(x.email);
-    if (em) e.email = em;
-    if (!x.password) e.password = "Please choose a password.";
-    else if (x.password.length < 8) e.password = "Use at least 8 characters.";
-    return e;
-  });
-  return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-2 border-b border-[#e5e5e5]! pb-14">
-      <Field
-        name="name"
-        type="text"
-        label="Full name"
-        autoComplete="name"
-        value={v.name}
-        onChange={(name) => setV({ ...v, name })}
-        error={errors.name}
-      />
-      <Field
-        name="email"
-        type="email"
-        label="E-mail"
-        autoComplete="email"
-        value={v.email}
-        onChange={(email) => setV({ ...v, email })}
-        error={errors.email}
-      />
-      <PasswordField
-        name="password"
-        label="Password"
-        autoComplete="new-password"
-        value={v.password}
-        onChange={(password) => setV({ ...v, password })}
-        error={errors.password}
-        hint="At least 8 characters"
-      />
-      <Notice text={notice} />
-      <PrimaryBtn type="submit">Create account</PrimaryBtn>
     </form>
   );
 }
